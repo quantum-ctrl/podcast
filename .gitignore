@@ -22,3 +22,7 @@ Thumbs.db
 # audios/zhuoke/*.mp4
 # audios/zhuoke/*.m4a
 # audios/zhuoke/*.mp3
+
+# Python runtime files
+__pycache__/
+*.pyc

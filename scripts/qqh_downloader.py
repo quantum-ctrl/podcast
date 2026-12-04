@@ -7,6 +7,7 @@ Downloads the latest audio from afdian.com and saves to audios/qqh/
 import requests
 import os
 import re
+from qqh_metadata import save_posts, sanitize_filename
 from urllib.parse import urlsplit, urlunsplit
 
 # Download directory relative to project root (script is in scripts/ folder)
@@ -105,30 +106,6 @@ def get_post_detail(post, api_url, headers):
     except (requests.exceptions.RequestException, ValueError) as e:
         print(f"Warning: Could not fetch or parse post detail: {e}")
         return None
-
-
-def sanitize_filename(filename):
-    """
-    Removes invalid characters from a string to make it a valid filename.
-    Also, renames the file to the desired format: vol.XXX-RestOfTitle.mp3
-    """
-    # First, sanitize invalid characters
-    sanitized = re.sub(r'[\\/*?:"<>|]', "", filename)
-
-    # Attempt to reformat the filename
-    match = re.search(r'.*?(vol\.\d+)\s*(.*)', sanitized, re.IGNORECASE)
-    if match:
-        vol_part = match.group(1)
-        rest_of_title = match.group(2).strip()
-        if rest_of_title:
-            reformatted_filename = f"{vol_part}-{rest_of_title}"
-        else:
-            reformatted_filename = f"{vol_part}"
-    else:
-        reformatted_filename = sanitized
-
-    # Limit filename length to avoid OS errors
-    return (reformatted_filename[:200] + '...') if len(reformatted_filename) > 200 else reformatted_filename
 
 
 def download_audio(url, headers, file_name="downloaded_audio.mp3"):
@@ -237,6 +214,9 @@ def get_latest_audio_info(api_url, headers):
             if post_list:
                 print(f"Success: Found {len(post_list)} posts in the album.")
 
+                # Persist original publication dates even for already downloaded files.
+                save_posts(post_list)
+
                 # Do not depend on the API returning the newest post first.
                 # Some album responses contain pinned/non-audio entries ahead
                 # of the newest audio post.
@@ -251,7 +231,8 @@ def get_latest_audio_info(api_url, headers):
                         detail = get_post_detail(post, api_url, headers)
                         audio_url = extract_audio_url(detail)
                         if audio_url:
-                            post = detail
+                            post = {**post, **detail}
+                            save_posts([post])
 
                     title = _as_non_empty_string(post.get('title'))
                     if audio_url and title:
