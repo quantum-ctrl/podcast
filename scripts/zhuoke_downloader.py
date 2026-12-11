@@ -21,7 +21,7 @@ MANIFEST = re.compile(r"https://m\.igetget\.com/ddmedia/public/v1/m3u8/\d+/\d+/m
 ARCHIVE_BASELINE = 205
 
 
-def dedao_post(path, payload, cookie_header):
+def dedao_post(path, payload, cookie_header, *, course_id=COURSE_ID):
     request = Request(
         ORIGIN + path,
         data=json.dumps(payload).encode("utf-8"),
@@ -29,7 +29,7 @@ def dedao_post(path, payload, cookie_header):
             "Accept": "application/json",
             "Content-Type": "application/json",
             "Origin": ORIGIN,
-            "Referer": f"{ORIGIN}/course/detail?id={COURSE_ID}",
+            "Referer": f"{ORIGIN}/course/detail?id={course_id}",
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
         },
     )
@@ -87,12 +87,12 @@ def latest_episodes(cookie_header, archived_through):
         cursor = next_cursor
 
 
-def episode_manifest(row, cookie_header):
+def episode_manifest(row, cookie_header, *, course_id=COURSE_ID):
     audio = row.get("audio") or {}
     if not MANIFEST.fullmatch(audio.get("mp3_play_url") or ""):
         if not row.get("enid"):
             raise RuntimeError("Dedao did not return an article ID for the episode.")
-        detail = dedao_post(ARTICLE_PATH, {"detail_id": row["enid"]}, cookie_header)
+        detail = dedao_post(ARTICLE_PATH, {"detail_id": row["enid"]}, cookie_header, course_id=course_id)
         audio = (detail.get("article_info") or {}).get("audio") or {}
     url = audio.get("mp3_play_url") or ""
     if not MANIFEST.fullmatch(url):
@@ -118,17 +118,18 @@ def run_media(command):
         raise RuntimeError(f"{command[0]} could not read or validate the complete audio.") from None
 
 
-def download_episode(number, title, url, playlist):
+def download_episode(number, title, url, playlist, *, destination=None):
     # Match the archive's numbered filenames and keep XML/URL punctuation out of the filename.
     safe_title = "".join(character for character in title if character.isalnum())
-    destination = AUDIO_DIR / f"{number}{safe_title}.m4a"
+    destination = destination or AUDIO_DIR / f"{number}{safe_title}.m4a"
     expected = manifest_duration(playlist)
-    AUDIO_DIR.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=AUDIO_DIR) as directory:
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=destination.parent) as directory:
         temporary = Path(directory) / "episode.m4a"
         run_media([
             "ffmpeg", "-v", "error", "-nostdin", "-rw_timeout", "20000000", "-i", url,
-            "-map", "0:a:0", "-c:a", "copy", "-metadata", f"title={title}", str(temporary),
+            "-map", "0:a:0", "-c:a", "copy", "-movflags", "+faststart",
+            "-metadata", f"title={title}", str(temporary),
         ])
         probe = json.loads(run_media([
             "ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries",

@@ -1,0 +1,64 @@
+name: Hawking Releases Pilot
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: zhuoke-hawking-pilot
+  cancel-in-progress: false
+
+jobs:
+  publish-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    env:
+      PILOT_TAG: zhuoke-hawking-pilot
+      PILOT_ASSET: hawking-01.m4a
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            feed
+            scripts
+      - name: Install audio tools
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+      - name: Prepare the authorized episode
+        env:
+          DEDAO_COOKIE: ${{ secrets.DEDAO_COOKIE }}
+        run: python3 scripts/publish_hawking_pilot.py prepare "$RUNNER_TEMP/hawking-pilot"
+      - name: Publish the pilot release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$PILOT_TAG" >/dev/null 2>&1; then
+            gh release create "$PILOT_TAG" --target "$GITHUB_SHA" --draft --latest=false \
+              --title '卓克专题 · 霍金第 1 讲试点' \
+              --notes '《科学人物课：霍金》单集试点，用于验证音频串流和进度跳转。'
+          fi
+          if ! gh release view "$PILOT_TAG" --json assets --jq '.assets[].name' | grep -Fxq "$PILOT_ASSET"; then
+            upload=$(gh release view "$PILOT_TAG" --json uploadUrl --jq '.uploadUrl | split("{")[0]')
+            curl --fail --silent --show-error --output /dev/null \
+              -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: audio/mp4' \
+              --data-binary "@$RUNNER_TEMP/hawking-pilot/$PILOT_ASSET" "$upload?name=$PILOT_ASSET"
+          fi
+          if [ "$(gh release view "$PILOT_TAG" --json isDraft --jq '.isDraft')" = true ]; then
+            gh release edit "$PILOT_TAG" --draft=false --latest=false
+          fi
+      - name: Verify Release playback and generate specials RSS
+        run: python3 scripts/publish_hawking_pilot.py verify-and-write "$RUNNER_TEMP/hawking-pilot"
+      - name: Publish only the specials RSS
+        run: |
+          git config --local user.email 'action@github.com'
+          git config --local user.name 'GitHub Action'
+          git add -- feed/zhuoke-specials.xml
+          if ! git diff --staged --quiet; then
+            git commit -m 'Publish Hawking pilot in the Zhuoke specials RSS'
+            git push || { git pull --rebase && git push; }
+          fi
