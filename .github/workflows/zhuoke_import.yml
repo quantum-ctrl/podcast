@@ -1,0 +1,20 @@
+name: Zhuoke Course Archive
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - name: Read purchased course catalogs
+        env:
+          DEDAO_COOKIE: ${{ secrets.DEDAO_COOKIE }}
+        run: python3 scripts/zhuoke_courses.py
