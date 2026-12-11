@@ -19,10 +19,20 @@ ARCHIVE_BASELINE = 205
 
 
 def latest_titles(page, archived_through):
-    page.goto(COURSE_URL, wait_until="domcontentloaded", timeout=60_000)
-    page.get_by_role("button", name="继续学习", exact=True).click(timeout=30_000)
-    page.locator(".course-filter").click(timeout=30_000)
-    page.get_by_role("listitem").filter(has_text=re.compile(r"^\s*倒序\s*$")).click()
+    response = page.goto(COURSE_URL, wait_until="domcontentloaded", timeout=60_000)
+    if not response or not response.ok:
+        raise RuntimeError(f"Dedao course page returned HTTP {response.status if response else 'unknown'}.")
+    try:
+        page.get_by_role("button", name="继续学习", exact=True).click(timeout=25_000)
+    except BrowserTimeout:
+        signed_in = page.evaluate("() => window.__INITIAL_STATE__?.isLogin ?? null")
+        raise RuntimeError(f"Dedao did not show the purchased-course button (isLogin={signed_in}).") from None
+    print("Opened the purchased course.", flush=True)
+    try:
+        page.locator(".course-filter").click(timeout=20_000)
+        page.get_by_role("listitem").filter(has_text=re.compile(r"^\s*倒序\s*$")).click(timeout=15_000)
+    except BrowserTimeout:
+        raise RuntimeError("The purchased course opened, but its episode sort menu could not be used.") from None
     page.wait_for_function(
         r"""() => {
             const numbers = [...document.querySelectorAll('li')]
@@ -33,6 +43,7 @@ def latest_titles(page, archived_through):
         timeout=30_000,
     )
     rows = page.locator("li").filter(has_text=TITLE)
+    print("Verified that the course directory is sorted newest first.", flush=True)
     while True:
         episodes = dict(TITLE.search(text).groups() for text in rows.all_inner_texts())
         newest = max(map(int, episodes))
@@ -100,9 +111,15 @@ def download_episode(number, title, url, playlist):
 
 def archived_numbers():
     numbers = set()
-    for path in AUDIO_DIR.iterdir():
+    paths = [path for path in AUDIO_DIR.iterdir() if path.is_file()]
+    archive = subprocess.run(
+        ["git", "ls-tree", "-r", "-z", "--name-only", "HEAD:audios/zhuoke"],
+        cwd=AUDIO_DIR.parents[1], capture_output=True, check=True,
+    ).stdout.decode("utf-8")
+    paths.extend(Path(name) for name in archive.split("\0") if name)
+    for path in paths:
         prefix = re.match(r"^[0-9]{3}", path.name)
-        if prefix and path.is_file() and path.suffix.lower() in {".m4a", ".mp3", ".mp4"}:
+        if prefix and path.suffix.lower() in {".m4a", ".mp3", ".mp4"}:
             numbers.add(int(prefix[0]))
     return numbers
 
@@ -132,6 +149,8 @@ def download_latest(cookie_header):
             raise RuntimeError("Could not verify the complete course directory. Check the login session and list pagination.") from None
         if not episodes:
             print(f"Archive already covers the latest numbered episode (through {archived_through:03d}).")
+        else:
+            print("Found numbered episodes: " + ", ".join(number for number, _ in episodes), flush=True)
         for number, title in episodes:
             if int(number) in archived:
                 continue
