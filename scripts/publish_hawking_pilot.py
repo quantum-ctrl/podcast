@@ -52,10 +52,12 @@ def verify_release(path, url):
     size = path.stat().st_size
     opener = build_opener(PreserveHeadRedirect())
     with opener.open(Request(url, method="HEAD"), timeout=30) as response:
+        content_type = response.headers.get_content_type()
         if (response.status != 200 or int(response.headers.get("Content-Length", 0)) != size
-                or response.headers.get_content_type() != "audio/mp4"):
-            raise RuntimeError("Release HEAD did not return the expected M4A type and length.")
-    print(f"HEAD 200, audio/mp4, {size} bytes.", flush=True)
+                or content_type not in {"audio/mp4", "audio/x-m4a", "application/octet-stream"}):
+            raise RuntimeError("Release HEAD did not return a supported media response and the expected length.")
+    # GitHub's download redirect can serve a generic MIME type. Verify the bytes and audio below.
+    print(f"HEAD 200, {content_type}, {size} bytes.", flush=True)
 
     with path.open("rb") as source:
         for start in (0, size // 2, size - 1024):
@@ -115,9 +117,10 @@ def write_feed(directory, repository):
     ET.SubElement(item, "link").text = f"https://www.dedao.cn/course/article?id={ARTICLE_ID}"
     ET.SubElement(item, "guid", {"isPermaLink": "false"}).text = f"dedao-{ARTICLE_ID}"
     ET.SubElement(item, "pubDate").text = format_datetime(published, usegmt=True)
-    ET.SubElement(item, "enclosure", {"url": media_url, "length": str(path.stat().st_size), "type": "audio/mp4"})
+    ET.SubElement(item, "enclosure", {"url": media_url, "length": str(path.stat().st_size), "type": "audio/x-m4a"})
     ET.SubElement(item, f"{{{ITUNES}}}season").text = "1"
     ET.SubElement(item, f"{{{ITUNES}}}episode").text = "1"
+    ET.SubElement(item, f"{{{ITUNES}}}episodeType").text = "full"
     ET.SubElement(item, f"{{{ITUNES}}}duration").text = str(metadata["duration"])
 
     ET.indent(rss, space="  ")
