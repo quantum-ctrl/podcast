@@ -2,12 +2,22 @@ name: Zhuoke Course Archive
 
 on:
   workflow_dispatch:
+    inputs:
+      scope:
+        description: 'inventory, all, or one course slug from scripts/zhuoke_courses.py'
+        type: string
+        default: inventory
 
 permissions:
   contents: read
 
+concurrency:
+  group: zhuoke-podcast-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   inventory:
+    if: inputs.scope == 'inventory'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -18,3 +28,78 @@ jobs:
         env:
           DEDAO_COOKIE: ${{ secrets.DEDAO_COOKIE }}
         run: python3 scripts/zhuoke_courses.py
+  plan:
+    if: inputs.scope != 'inventory'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      courses: ${{ steps.select.outputs.courses }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - name: Select courses
+        id: select
+        env:
+          SCOPE: ${{ inputs.scope }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, sys
+          sys.path.insert(0, 'scripts')
+          from zhuoke_courses import COURSES_BY_SLUG
+          scope = os.environ['SCOPE']
+          if scope != 'all' and scope not in COURSES_BY_SLUG:
+              raise SystemExit(f'Unknown course: {scope}')
+          print('courses=' + json.dumps(list(COURSES_BY_SLUG) if scope == 'all' else [scope]))
+          PY
+
+  archive:
+    if: inputs.scope != 'inventory'
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        course: ${{ fromJSON(needs.plan.outputs.courses) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            feed
+            scripts
+            tests
+      - name: Test archive handling
+        run: python3 -m unittest discover -s tests -p test_zhuoke.py -v
+      - name: Install audio tools
+        timeout-minutes: 8
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            opts=(-o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 -o Acquire::Retries=2)
+            sudo apt-get "${opts[@]}" -o Dir::Etc::sourceparts=- \
+              -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources update
+            sudo apt-get "${opts[@]}" install -y --no-install-recommends ffmpeg
+          fi
+      - name: Archive the course and merge its RSS entries
+        id: archive
+        env:
+          COURSE: ${{ matrix.course }}
+          DEDAO_COOKIE: ${{ secrets.DEDAO_COOKIE }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/import_zhuoke_course.py "$COURSE"
+      - name: Publish new RSS entries
+        if: ${{ !cancelled() && (steps.archive.outcome == 'success' || steps.archive.outcome == 'failure') }}
+        env:
+          COURSE: ${{ matrix.course }}
+        run: |
+          git config --local user.email 'action@github.com'
+          git config --local user.name 'GitHub Action'
+          git add -- feed/kjck_podcast.xml feed/zhuoke-specials.xml
+          if ! git diff --staged --quiet; then
+            git commit -m "Archive Zhuoke course $COURSE"
+            git push || { git pull --rebase && git push; }
+          fi

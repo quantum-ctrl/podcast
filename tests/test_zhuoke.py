@@ -8,7 +8,9 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import generate_zhuoke_feed as feed
+import zhuoke_archive_feed as archive_feed
 import zhuoke_downloader as downloader
+from zhuoke_courses import COURSES_BY_SLUG
 
 
 def episode_page(*numbers):
@@ -136,3 +138,26 @@ class ZhuokeFeedTests(unittest.TestCase):
         probe.assert_called_once_with(new)
         self.assertEqual([item.findtext("title")[:3] for item in self.items()], ["212", "211"])
         self.assertEqual(ET.tostring(self.items()[1]), original)
+
+    def test_multi_season_import_keeps_original_feed_identity(self):
+        original_item = self.items()[0]
+        original = (original_item.findtext("guid"), original_item.findtext("pubDate"),
+                    original_item.find("enclosure").get("url"))
+        course = COURSES_BY_SLUG["technology-5"]
+        rows = [
+            {"enid": "existing", "title": "211｜旧节目", "publish_time": 1700000000, "audio": {"duration": 300}},
+            {"enid": "older", "title": "007｜补档", "publish_time": 1690000000, "audio": {"duration": 600}},
+        ]
+        legacy = archive_feed.match_legacy(rows, self.items())
+        self.assertEqual(set(legacy), {"existing"})
+        url = "https://github.com/quantum-ctrl/podcast/releases/download/zhuoke-technology-5/older.m4a"
+        archive_feed.write_course_feed(self.feed_path, course, rows, {"older": {"browser_download_url": url, "size": 500}},
+                                       "quantum-ctrl/podcast")
+        imported = {item.findtext("guid"): item for item in self.items()}
+        existing = imported[original[0]]
+        self.assertEqual((existing.findtext("guid"), existing.findtext("pubDate"),
+                          existing.find("enclosure").get("url")), original)
+        self.assertEqual(existing.findtext(archive_feed.itunes("season")), "5")
+        self.assertEqual(existing.findtext(archive_feed.itunes("episode")), "211")
+        self.assertEqual(len(imported), 3)
+        self.assertIn(url, [item.find("enclosure").get("url") for item in imported.values()])

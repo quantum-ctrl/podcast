@@ -54,7 +54,7 @@ def enclosure_name(item, base_url):
     return None
 
 
-def new_item(path, base_url, author, used_dates):
+def new_item(path, base_url, author, used_dates, *, serial=False):
     duration = audio_duration(path)
     date = BASE_DATE + timedelta(days=episode_number(path.stem))
     while format_datetime(date) in used_dates:
@@ -76,6 +76,13 @@ def new_item(path, base_url, author, used_dates):
     ET.SubElement(item, "guid", {"isPermaLink": "false"}).text = (
         "zhuoke_" + hashlib.md5(f'"{path.stem}"'.encode()).hexdigest()
     )
+    if serial:
+        ET.SubElement(item, f"{{{ITUNES}}}season").text = "5"
+        number = episode_number(path.stem)
+        kind = "full" if number > 0 else "trailer" if "发刊词" in path.stem else "bonus"
+        ET.SubElement(item, f"{{{ITUNES}}}episodeType").text = kind
+        if number > 0:
+            ET.SubElement(item, f"{{{ITUNES}}}episode").text = str(number)
     ET.indent(item, space="\t")
     item.tail = "\n"
     return item
@@ -97,18 +104,24 @@ def update_feed(paths, feed_path=FEED_PATH, repository="quantum-ctrl/podcast", r
     by_name = {enclosure_name(item, base_url): item for item in existing}
     used_dates = {item.findtext("pubDate") for item in existing}
     author = channel.findtext(f"{{{ITUNES}}}author") or "卓克"
-    additions = {path.name: new_item(path, base_url, author, used_dates)
+    serial = channel.findtext(f"{{{ITUNES}}}type") == "serial"
+    additions = {path.name: new_item(path, base_url, author, used_dates, serial=serial)
                  for path in files if path.name not in by_name}
     if not rebuild and not additions:
         return 0
 
     if rebuild:
         names = {path.name for path in files}
-        items = [item for item in existing if enclosure_name(item, base_url) in names]
+        items = [item for item in existing if enclosure_name(item, base_url) in names
+                 or enclosure_name(item, base_url) is None]
     else:
         items = list(existing)
     items.extend(additions.values())
-    items.sort(key=lambda item: episode_number(item.findtext("title", "")), reverse=True)
+    items.sort(key=lambda item: (
+        int(item.findtext(f"{{{ITUNES}}}season", "5")),
+        int(item.findtext(f"{{{ITUNES}}}episode")) if item.findtext(f"{{{ITUNES}}}episode") else
+        episode_number(item.findtext("title", "")),
+    ), reverse=True)
     if items == existing:
         return 0
     for item in existing:

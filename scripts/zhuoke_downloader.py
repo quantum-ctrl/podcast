@@ -6,6 +6,7 @@ import os
 import re
 import subprocess
 import tempfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.error import URLError
 from urllib.request import Request, urlopen
@@ -19,6 +20,7 @@ AUDIO_DIR = Path(__file__).resolve().parents[1] / "audios" / "zhuoke"
 TITLE = re.compile(r"^\s*([0-9]{3})\s*[｜|]\s*(.+)")
 MANIFEST = re.compile(r"https://m\.igetget\.com/ddmedia/public/v1/m3u8/\d+/\d+/m\.m3u8")
 ARCHIVE_BASELINE = 205
+ITUNES = "{http://www.itunes.com/dtds/podcast-1.0.dtd}"
 
 
 def dedao_post(path, payload, cookie_header, *, course_id=COURSE_ID):
@@ -154,6 +156,13 @@ def archived_numbers():
         prefix = re.match(r"^[0-9]{3}", path.name)
         if prefix and path.suffix.lower() in {".m4a", ".mp3", ".mp4"}:
             numbers.add(int(prefix[0]))
+    feed_path = AUDIO_DIR.parents[1] / "feed/kjck_podcast.xml"
+    if feed_path.is_file():
+        for item in ET.parse(feed_path).findall("./channel/item"):
+            episode = item.findtext(f"{ITUNES}episode", "")
+            if (item.findtext(f"{ITUNES}season") == "5" and episode.isdecimal()
+                    and item.findtext(f"{ITUNES}episodeType", "full") == "full"):
+                numbers.add(int(episode))
     return numbers
 
 
