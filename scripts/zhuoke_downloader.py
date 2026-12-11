@@ -1,5 +1,6 @@
 """Catch up the podcast archive with newly published Zhuoke episodes."""
 
+import argparse
 import json
 import os
 import re
@@ -122,6 +123,7 @@ def download_episode(number, title, url, playlist):
     safe_title = "".join(character for character in title if character.isalnum())
     destination = AUDIO_DIR / f"{number}{safe_title}.m4a"
     expected = manifest_duration(playlist)
+    AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=AUDIO_DIR) as directory:
         temporary = Path(directory) / "episode.m4a"
         run_media([
@@ -141,7 +143,7 @@ def download_episode(number, title, url, playlist):
 
 def archived_numbers():
     numbers = set()
-    paths = [path for path in AUDIO_DIR.iterdir() if path.is_file()]
+    paths = [path for path in AUDIO_DIR.glob("*") if path.is_file()]
     archive = subprocess.run(
         ["git", "ls-tree", "-r", "-z", "--name-only", "HEAD:audios/zhuoke"],
         cwd=AUDIO_DIR.parents[1], capture_output=True, check=True,
@@ -154,24 +156,26 @@ def archived_numbers():
     return numbers
 
 
-def download_latest(cookie_header):
+def missing_episodes(cookie_header):
     cookie_header = cookie_header.removeprefix("Cookie:").strip()
     if not cookie_header:
         raise RuntimeError("Set the DEDAO_COOKIE repository secret to the Cookie header from a signed-in www.dedao.cn request.")
 
-    AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     archived = archived_numbers()
     archived_through = ARCHIVE_BASELINE
     while archived_through + 1 in archived:
         archived_through += 1
-    episodes = latest_episodes(cookie_header, archived_through)
+    episodes = [(number, row) for number, row in latest_episodes(cookie_header, archived_through)
+                if number not in archived]
     if not episodes:
         print(f"Archive already covers the latest numbered episode (through {archived_through:03d}).")
     else:
         print("Found numbered episodes: " + ", ".join(f"{number:03d}" for number, _ in episodes), flush=True)
+    return episodes
+
+
+def download_episodes(episodes, cookie_header):
     for number, row in episodes:
-        if number in archived:
-            continue
         try:
             url, playlist = episode_manifest(row, cookie_header)
             download_episode(f"{number:03d}", TITLE.match(row["title"])[2], url, playlist)
@@ -179,8 +183,28 @@ def download_latest(cookie_header):
             raise RuntimeError(f"Episode {number:03d}: {error}") from None
 
 
+def download_latest(cookie_header):
+    download_episodes(missing_episodes(cookie_header), cookie_header.removeprefix("Cookie:").strip())
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--plan", type=Path, help="write the missing episodes to a temporary plan")
+    mode.add_argument("--from-plan", type=Path, help="download the episodes from a temporary plan")
+    args = parser.parse_args()
+    cookie = os.environ.pop("DEDAO_COOKIE", "").removeprefix("Cookie:").strip()
     try:
-        download_latest(os.environ.pop("DEDAO_COOKIE", ""))
+        if not cookie:
+            raise RuntimeError("Set the DEDAO_COOKIE repository secret before running the downloader.")
+        if args.plan:
+            episodes = missing_episodes(cookie)
+            plan = [(number, {key: row.get(key) for key in ("enid", "title", "audio")})
+                    for number, row in episodes]
+            args.plan.write_text(json.dumps(plan), encoding="utf-8")
+        elif args.from_plan:
+            download_episodes(json.loads(args.from_plan.read_text(encoding="utf-8")), cookie)
+        else:
+            download_latest(cookie)
     except (RuntimeError, ValueError) as error:
         raise SystemExit(str(error)) from None
