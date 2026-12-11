@@ -11,7 +11,9 @@ from playwright.sync_api import TimeoutError as BrowserTimeout
 from playwright.sync_api import sync_playwright
 
 
-COURSE_URL = "https://www.dedao.cn/course/detail?id=zdev25Ro61ZXRQksRQJNQ4G809xMAw"
+COURSE_ID = "zdev25Ro61ZXRQksRQJNQ4G809xMAw"
+# The article reader exposes the full course directory in its sidebar.
+DIRECTORY_URL = "https://www.dedao.cn/course/article?id=Mr9mzb36pP4JL5oDQnXkWqB2EYNegL"
 AUDIO_DIR = Path(__file__).resolve().parents[1] / "audios" / "zhuoke"
 TITLE = re.compile(r"^\s*([0-9]{3})｜([^\n]+)", re.MULTILINE)
 MANIFEST = re.compile(r"https://m\.igetget\.com/ddmedia/public/v1/m3u8/\d+/\d+/m\.m3u8")
@@ -19,20 +21,23 @@ ARCHIVE_BASELINE = 205
 
 
 def latest_titles(page, archived_through):
-    response = page.goto(COURSE_URL, wait_until="domcontentloaded", timeout=60_000)
+    response = page.goto(DIRECTORY_URL, wait_until="domcontentloaded", timeout=60_000)
     if not response or not response.ok:
         raise RuntimeError(f"Dedao course page returned HTTP {response.status if response else 'unknown'}.")
     try:
-        page.get_by_role("button", name="继续学习", exact=True).click(timeout=25_000)
+        page.locator(f'a[href*="id={COURSE_ID}"]').first.wait_for(timeout=25_000)
     except BrowserTimeout:
         signed_in = page.evaluate("() => window.__INITIAL_STATE__?.isLogin ?? null")
-        raise RuntimeError(f"Dedao did not show the purchased-course button (isLogin={signed_in}).") from None
-    print("Opened the purchased course.", flush=True)
+        raise RuntimeError(f"Dedao article reader did not show the expected course (isLogin={signed_in}).") from None
+    print("Opened the course directory in the article reader.", flush=True)
     try:
         page.locator(".course-filter").click(timeout=20_000)
-        page.get_by_role("listitem").filter(has_text=re.compile(r"^\s*倒序\s*$")).click(timeout=15_000)
     except BrowserTimeout:
-        raise RuntimeError("The purchased course opened, but its episode sort menu could not be used.") from None
+        raise RuntimeError("The course directory did not show the sort control.") from None
+    try:
+        page.get_by_text("倒序", exact=True).filter(visible=True).click(timeout=15_000)
+    except BrowserTimeout:
+        raise RuntimeError("The course sort menu did not show a descending option.") from None
     page.wait_for_function(
         r"""() => {
             const numbers = [...document.querySelectorAll('li')]
@@ -140,7 +145,7 @@ def download_latest(cookie_header):
         archived_through += 1
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
-        context = browser.new_context()
+        context = browser.new_context(viewport={"width": 1920, "height": 1080}, locale="zh-CN")
         context.add_cookies(cookies)
         page = context.new_page()
         try:
