@@ -43,8 +43,6 @@ jobs:
       if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.download)
       run: |
         sudo apt-get install -y ffmpeg
-        python3 -m pip install 'playwright==1.66.0'
-        python3 -m playwright install --with-deps chromium
 
     - name: Download missing Zhuoke episodes
       if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.download)
