@@ -3,7 +3,7 @@
   <channel>
     <title>卓克专题</title>
     <link>https://github.com/quantum-ctrl/podcast/releases/tag/zhuoke-hawking-pilot</link>
-    <description>卓克专题课程。当前试点为《科学人物课：霍金》。</description>
+    <description>卓克专题课程。第 1 季 科学人物课：霍金、第 2 季 科学人物课：冯·诺伊曼、第 3 季 科学人物课：费曼、第 4 季 科学人物课：杨振宁、第 5 季 卓克·密码学30讲、第 6 季 卓克·生活避坑指南20讲、第 7 季 卓克·科学思维课、第 8 季 卓老板聊科技。</description>
     <language>zh-cn</language>
     <atom:link href="https://raw.githubusercontent.com/quantum-ctrl/podcast/main/feed/zhuoke-specials.xml" rel="self" type="application/rss+xml" />
     <itunes:author>卓克</itunes:author>
@@ -12,6 +12,17 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:type>serial</itunes:type>
     <itunes:block>Yes</itunes:block>
+    <item>
+      <title>发刊词 | 一个有趣的灵魂可以跑多远？</title>
+      <description>科学人物课：霍金</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Sun, 25 Aug 2019 14:58:45 +0000</pubDate>
+      <guid isPermaLink="false">dedao-zdev25Ro61ZXRQksOjJNQ4G809xMAw-e1k8gp2WGMzqJ3mmLqK5YmP6DOjxAL</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/zhuoke-hawking-pilot/e1k8gp2WGMzqJ3mmLqK5YmP6DOjxAL.m4a" length="5953451" type="audio/x-m4a" />
+      <itunes:duration>578</itunes:duration>
+      <itunes:season>1</itunes:season>
+      <itunes:episodeType>trailer</itunes:episodeType>
+    </item>
     <item>
       <title>科学成就：奇点定理和霍金辐射</title>
       <description>《科学人物课：霍金》第 1 讲</description>
@@ -23,6 +34,114 @@
       <itunes:episode>1</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
       <itunes:duration>668</itunes:duration>
+    </item>
+    <item>
+      <title>不信上帝：霍金坚持一生的执念</title>
+      <description>科学人物课：霍金</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Sun, 25 Aug 2019 14:58:49 +0000</pubDate>
+      <guid isPermaLink="false">dedao-zdev25Ro61ZXRQksOjJNQ4G809xMAw-Ay7GQpR6ndOgX6kkBmK8eBvPzMN4lw</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/zhuoke-hawking-pilot/Ay7GQpR6ndOgX6kkBmK8eBvPzMN4lw.m4a" length="7236600" type="audio/x-m4a" />
+      <itunes:duration>703</itunes:duration>
+      <itunes:season>1</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>2</itunes:episode>
+    </item>
+    <item>
+      <title>另类天才：聪明大脑和乖张性格</title>
+      <description>科学人物课：霍金</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Sun, 25 Aug 2019 14:58:50 +0000</pubDate>
+      <guid isPermaLink="false">dedao-zdev25Ro61ZXRQksOjJNQ4G809xMAw-vWbYRP1mxqd2VGdd1ZJQjM096EBkr8</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/zhuoke-hawking-pilot/vWbYRP1mxqd2VGdd1ZJQjM096EBkr8.m4a" length="7019195" type="audio/x-m4a" />
+      <itunes:duration>682</itunes:duration>
+      <itunes:season>1</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>3</itunes:episode>
+    </item>
+    <item>
+      <title>永不妥协：霍金四赌四负的赌局</title>
+      <description>科学人物课：霍金</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Sun, 25 Aug 2019 14:58:52 +0000</pubDate>
+      <guid isPermaLink="false">dedao-zdev25Ro61ZXRQksOjJNQ4G809xMAw-a8QZdRM1OmLxVvGGDjJG69rgYPjqWp</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/zhuoke-hawking-pilot/a8QZdRM1OmLxVvGGDjJG69rgYPjqWp.m4a" length="7153911" type="audio/x-m4a" />
+      <itunes:duration>695</itunes:duration>
+      <itunes:season>1</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>4</itunes:episode>
+    </item>
+    <item>
+      <title>坚持生活：渐冻症和霍金的轮椅</title>
+      <description>科学人物课：霍金</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Sun, 25 Aug 2019 14:58:54 +0000</pubDate>
+      <guid isPermaLink="false">dedao-zdev25Ro61ZXRQksOjJNQ4G809xMAw-nAge3MrB5aPdV5nnBrJwD2ky4jvENQ</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/zhuoke-hawking-pilot/nAge3MrB5aPdV5nnBrJwD2ky4jvENQ.m4a" length="7190145" type="audio/x-m4a" />
+      <itunes:duration>698</itunes:duration>
+      <itunes:season>1</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>5</itunes:episode>
+    </item>
+    <item>
+      <title>感情世界：完美爱情和失败婚姻</title>
+      <description>科学人物课：霍金</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Sun, 25 Aug 2019 14:58:56 +0000</pubDate>
+      <guid isPermaLink="false">dedao-zdev25Ro61ZXRQksOjJNQ4G809xMAw-DAgOBQ46R1rnXRQQYEJdLzGqEZ3aY7</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/zhuoke-hawking-pilot/DAgOBQ46R1rnXRQQYEJdLzGqEZ3aY7.m4a" length="7563346" type="audio/x-m4a" />
+      <itunes:duration>734</itunes:duration>
+      <itunes:season>1</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>6</itunes:episode>
+    </item>
+    <item>
+      <title>师承交往：思考时不受情绪干扰</title>
+      <description>科学人物课：霍金</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Sun, 25 Aug 2019 14:58:58 +0000</pubDate>
+      <guid isPermaLink="false">dedao-zdev25Ro61ZXRQksOjJNQ4G809xMAw-ov5WgnrDGd8bKNddLEJMNRm1wO264y</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/zhuoke-hawking-pilot/ov5WgnrDGd8bKNddLEJMNRm1wO264y.m4a" length="7016774" type="audio/x-m4a" />
+      <itunes:duration>681</itunes:duration>
+      <itunes:season>1</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>7</itunes:episode>
+    </item>
+    <item>
+      <title>时间简史：最畅销科普书的诞生</title>
+      <description>科学人物课：霍金</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Sun, 25 Aug 2019 14:58:59 +0000</pubDate>
+      <guid isPermaLink="false">dedao-zdev25Ro61ZXRQksOjJNQ4G809xMAw-yNwelz6kDn0aKeRRPgV7qLAO3Bb51j</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/zhuoke-hawking-pilot/yNwelz6kDn0aKeRRPgV7qLAO3Bb51j.m4a" length="6956508" type="audio/x-m4a" />
+      <itunes:duration>676</itunes:duration>
+      <itunes:season>1</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>8</itunes:episode>
+    </item>
+    <item>
+      <title>享受曝光：设计出的明星科学家</title>
+      <description>科学人物课：霍金</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Sun, 25 Aug 2019 14:59:01 +0000</pubDate>
+      <guid isPermaLink="false">dedao-zdev25Ro61ZXRQksOjJNQ4G809xMAw-7NqeGmE2w4bnK4EEndVP31lv5WZ9rj</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/zhuoke-hawking-pilot/7NqeGmE2w4bnK4EEndVP31lv5WZ9rj.m4a" length="7235041" type="audio/x-m4a" />
+      <itunes:duration>702</itunes:duration>
+      <itunes:season>1</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>9</itunes:episode>
+    </item>
+    <item>
+      <title>三大预言：霍金晚年的思想状况</title>
+      <description>科学人物课：霍金</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Sun, 25 Aug 2019 14:59:03 +0000</pubDate>
+      <guid isPermaLink="false">dedao-zdev25Ro61ZXRQksOjJNQ4G809xMAw-D4vE8rn63yN5JA559OJOpoPzG0MdqB</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/zhuoke-hawking-pilot/D4vE8rn63yN5JA559OJOpoPzG0MdqB.m4a" length="6906469" type="audio/x-m4a" />
+      <itunes:duration>671</itunes:duration>
+      <itunes:season>1</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>10</itunes:episode>
     </item>
   </channel>
 </rss>
