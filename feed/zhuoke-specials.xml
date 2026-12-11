@@ -13,6 +13,377 @@
     <itunes:type>serial</itunes:type>
     <itunes:block>Yes</itunes:block>
     <item>
+      <title>发刊词 | “执剑”和“破壁”的永恒之战</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Sun, 16 Dec 2018 09:47:32 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-a8QZdRM1OmLxVvmQRKG69rgYPjqWpy</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/a8QZdRM1OmLxVvmQRKG69rgYPjqWpy.m4a" length="3247192" type="audio/x-m4a" />
+      <itunes:duration>315</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>trailer</itunes:episodeType>
+    </item>
+    <item>
+      <title>密码学：为什么要从俚语加密讲起？</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Sun, 16 Dec 2018 09:48:22 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-nAge3MrB5aPdV5AaGVwD2ky4jvENQ8</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/nAge3MrB5aPdV5AaGVwD2ky4jvENQ8.m4a" length="6250965" type="audio/x-m4a" />
+      <itunes:duration>607</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>1</itunes:episode>
+    </item>
+    <item>
+      <title>古典与现代：密码学的两个时代</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Sun, 16 Dec 2018 09:48:24 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-DAgOBQ46R1rnXRWd5KdLzGqEZ3aY7e</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/DAgOBQ46R1rnXRWd5KdLzGqEZ3aY7e.m4a" length="6151127" type="audio/x-m4a" />
+      <itunes:duration>597</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>2</itunes:episode>
+    </item>
+    <item>
+      <title>概率论：数学让密码学加速进化</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Sun, 16 Dec 2018 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-ov5WgnrDGd8bKNjezKMNRm1wO264yA</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/ov5WgnrDGd8bKNjezKMNRm1wO264yA.m4a" length="6269694" type="audio/x-m4a" />
+      <itunes:duration>609</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>3</itunes:episode>
+    </item>
+    <item>
+      <title>维吉尼亚密码：加密强悍，却为何没人用？</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Mon, 17 Dec 2018 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-0kzlWERBr6meVbpneX2j7LD4Od3ZpP</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/0kzlWERBr6meVbpneX2j7LD4Od3ZpP.m4a" length="6671180" type="audio/x-m4a" />
+      <itunes:duration>648</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>4</itunes:episode>
+    </item>
+    <item>
+      <title>钥匙：为什么是密码学最关键的概念？</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Tue, 18 Dec 2018 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-Ozpeyw8lG6QaXkYkvVRd1ZoA75NLBb</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/Ozpeyw8lG6QaXkYkvVRd1ZoA75NLBb.m4a" length="6596804" type="audio/x-m4a" />
+      <itunes:duration>641</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>5</itunes:episode>
+    </item>
+    <item>
+      <title>字母类语言：为什么在加密上有基因优势？</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Wed, 19 Dec 2018 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-5Mr9mzb36pP4JLa1mXkWqB2EYNegLD</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/5Mr9mzb36pP4JLa1mXkWqB2EYNegLD.m4a" length="6413807" type="audio/x-m4a" />
+      <itunes:duration>623</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>6</itunes:episode>
+    </item>
+    <item>
+      <title>改进钥匙：你以为的“随机”都是“伪随机”</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Thu, 20 Dec 2018 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-D4vE8rn63yN5JAL1OVOpoPzG0MdqBb</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/D4vE8rn63yN5JAL1OVOpoPzG0MdqBb.m4a" length="6672848" type="audio/x-m4a" />
+      <itunes:duration>648</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>7</itunes:episode>
+    </item>
+    <item>
+      <title>密码与战争：信息为什么比武器更值钱？</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Fri, 21 Dec 2018 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-zl12vGeNAM0YVp7R8KdmxjOQBP5oLr</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/zl12vGeNAM0YVp7R8KdmxjOQBP5oLr.m4a" length="6426932" type="audio/x-m4a" />
+      <itunes:duration>624</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>8</itunes:episode>
+    </item>
+    <item>
+      <title>恩尼格玛机：密码战进入机械电子时代</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Sat, 22 Dec 2018 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-zl12vGeNAM0YVp788KdmxjOQBP5oLr</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/zl12vGeNAM0YVp788KdmxjOQBP5oLr.m4a" length="7133348" type="audio/x-m4a" />
+      <itunes:duration>693</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>9</itunes:episode>
+    </item>
+    <item>
+      <title>数学家参战：密码战全面升级</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Sun, 23 Dec 2018 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-5Yejy8dqoQD9JoP8aXR1r0xpgmWk3v</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/5Yejy8dqoQD9JoP8aXR1r0xpgmWk3v.m4a" length="7381125" type="audio/x-m4a" />
+      <itunes:duration>717</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>10</itunes:episode>
+    </item>
+    <item>
+      <title>人性弱点：图灵破解恩尼格玛机的关键</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Mon, 24 Dec 2018 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-aYB83z6N9dqxVyjyQJ7ZMvy0GQDO5g</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/aYB83z6N9dqxVyjyQJ7ZMvy0GQDO5g.m4a" length="6817280" type="audio/x-m4a" />
+      <itunes:duration>662</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>11</itunes:episode>
+    </item>
+    <item>
+      <title>二进制：让字母参与运算是现代密码的标志</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Tue, 25 Dec 2018 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-w06eGYrQb1gzVxByRXPl73kZRqOaB8</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/w06eGYrQb1gzVxByRXPl73kZRqOaB8.m4a" length="7340614" type="audio/x-m4a" />
+      <itunes:duration>713</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>12</itunes:episode>
+    </item>
+    <item>
+      <title>RSA加密：公开的钥匙反而更安全</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Wed, 26 Dec 2018 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-R2Mo65zY4QZ3VnDA7XqEdNAa98jGBO</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/R2Mo65zY4QZ3VnDA7XqEdNAa98jGBO.m4a" length="6688606" type="audio/x-m4a" />
+      <itunes:duration>649</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>13</itunes:episode>
+    </item>
+    <item>
+      <title>密码学圣战：美国政府没能阻止RSA加密普及</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Thu, 27 Dec 2018 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-2m845Ln7q69yKOZgRXrkebvGDYjglp</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/2m845Ln7q69yKOZgRXrkebvGDYjglp.m4a" length="7399291" type="audio/x-m4a" />
+      <itunes:duration>719</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>14</itunes:episode>
+    </item>
+    <item>
+      <title>密码安全：网络中如何保护自己的财富和隐私？</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Fri, 28 Dec 2018 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-bqzNakylrn9WVaz19J7DOop10vZwLG</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/bqzNakylrn9WVaz19J7DOop10vZwLG.m4a" length="6943568" type="audio/x-m4a" />
+      <itunes:duration>674</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>15</itunes:episode>
+    </item>
+    <item>
+      <title>密码安全：手机里的密码怎么设置才安全？</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Sat, 29 Dec 2018 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-zl12vGeNAM0YVp792KdmxjOQBP5oLr</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/zl12vGeNAM0YVp792KdmxjOQBP5oLr.m4a" length="7399161" type="audio/x-m4a" />
+      <itunes:duration>718</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>16</itunes:episode>
+    </item>
+    <item>
+      <title>比特币：简单密码学原理下的“理想主义”世界</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Sun, 30 Dec 2018 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-5Yejy8dqoQD9JoPAxXR1r0xpgmWk3v</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/5Yejy8dqoQD9JoPAxXR1r0xpgmWk3v.m4a" length="6586703" type="audio/x-m4a" />
+      <itunes:duration>640</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>17</itunes:episode>
+    </item>
+    <item>
+      <title>区块链：永不消失的交易记录</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Mon, 31 Dec 2018 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-ml9WNdP1QvaeKYQ2GKAzx82Dyog0BZ</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/ml9WNdP1QvaeKYQ2GKAzx82Dyog0BZ.m4a" length="7290362" type="audio/x-m4a" />
+      <itunes:duration>708</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>18</itunes:episode>
+    </item>
+    <item>
+      <title>量子计算机：现代加密的最大威胁</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Tue, 01 Jan 2019 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-rykaNlMY5gn3JqkOdK7EAROW0DLjev</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/rykaNlMY5gn3JqkOdK7EAROW0DLjev.m4a" length="6590059" type="audio/x-m4a" />
+      <itunes:duration>640</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>19</itunes:episode>
+    </item>
+    <item>
+      <title>量子加密：或许是人类的终极加密法</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Wed, 02 Jan 2019 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-dA5eO3NDrGk8KPMw9V2oxp9MRBzQPy</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/dA5eO3NDrGk8KPMw9V2oxp9MRBzQPy.m4a" length="6450712" type="audio/x-m4a" />
+      <itunes:duration>626</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>20</itunes:episode>
+    </item>
+    <item>
+      <title>玛丽女王：被密码学改变的人生命运</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Thu, 03 Jan 2019 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-R2Mo65zY4QZ3VnDOLXqEdNAa98jGBO</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/R2Mo65zY4QZ3VnDOLXqEdNAa98jGBO.m4a" length="7230305" type="audio/x-m4a" />
+      <itunes:duration>702</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>21</itunes:episode>
+    </item>
+    <item>
+      <title>伽罗瓦：如何在20岁前成为数学家</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Fri, 04 Jan 2019 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-Lpy0edZAG5mnK03nWXzD9BkoajY4xM</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/Lpy0edZAG5mnK03nWXzD9BkoajY4xM.m4a" length="7391935" type="audio/x-m4a" />
+      <itunes:duration>718</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>22</itunes:episode>
+    </item>
+    <item>
+      <title>托马斯·杨：天才应该如何度过一生</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Sat, 05 Jan 2019 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-DAgOBQ46R1rnXRWR3KdLzGqEZ3aY7e</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/DAgOBQ46R1rnXRWR3KdLzGqEZ3aY7e.m4a" length="7273796" type="audio/x-m4a" />
+      <itunes:duration>706</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>23</itunes:episode>
+    </item>
+    <item>
+      <title>商博良：破译，读懂祖先的文字</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Sun, 06 Jan 2019 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-Q8dpgOa54NZMVzZRAVByzxkwYm2Rl9</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/Q8dpgOa54NZMVzZRAVByzxkwYm2Rl9.m4a" length="6972953" type="audio/x-m4a" />
+      <itunes:duration>677</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>24</itunes:episode>
+    </item>
+    <item>
+      <title>巴贝奇：把思想的力量注进齿轮</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Mon, 07 Jan 2019 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-obyrmnqGdwxkXWnp3JelBz2D5ZO8aN</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/obyrmnqGdwxkXWnp3JelBz2D5ZO8aN.m4a" length="6928971" type="audio/x-m4a" />
+      <itunes:duration>673</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>25</itunes:episode>
+    </item>
+    <item>
+      <title>图灵：从零创造知识</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Tue, 08 Jan 2019 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-W32axR8enbzBJ9dGZVkDEgM6ApPl9Y</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/W32axR8enbzBJ9dGZVkDEgM6ApPl9Y.m4a" length="7391462" type="audio/x-m4a" />
+      <itunes:duration>718</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>26</itunes:episode>
+    </item>
+    <item>
+      <title>香农：让信息成为一门科学</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Wed, 09 Jan 2019 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-xzYo2GPNq4W8VE7r6XejyRBZbnw0d9</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/xzYo2GPNq4W8VE7r6XejyRBZbnw0d9.m4a" length="7121808" type="audio/x-m4a" />
+      <itunes:duration>692</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>27</itunes:episode>
+    </item>
+    <item>
+      <title>中本聪：神秘者总被过度神化</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Thu, 10 Jan 2019 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-Q8dpgOa54NZMVzZMgVByzxkwYm2Rl9</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/Q8dpgOa54NZMVzZMgVByzxkwYm2Rl9.m4a" length="6823048" type="audio/x-m4a" />
+      <itunes:duration>662</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>28</itunes:episode>
+    </item>
+    <item>
+      <title>王小云：国际顶级的中国密码学家</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Fri, 11 Jan 2019 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-Pvz6E94NYDg2JjxYgKL3rAkWQjnwpe</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/Pvz6E94NYDg2JjxYgKL3rAkWQjnwpe.m4a" length="6476611" type="audio/x-m4a" />
+      <itunes:duration>629</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>29</itunes:episode>
+    </item>
+    <item>
+      <title>布莱切利园的人们：各异的想法，共同的目标</title>
+      <description>卓克·密码学30讲</description>
+      <itunes:author>卓克</itunes:author>
+      <pubDate>Sat, 12 Jan 2019 16:00:00 +0000</pubDate>
+      <guid isPermaLink="false">dedao-v12pOMZN7mbJwgMsbpJDrjxdYaGkoE-W32axR8enbzBJ9d1kVkDEgM6ApPl9Y</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/untagged-6d507e923506edddb077/W32axR8enbzBJ9d1kVkDEgM6ApPl9Y.m4a" length="7256507" type="audio/x-m4a" />
+      <itunes:duration>705</itunes:duration>
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>30</itunes:episode>
+    </item>
+    <item>
       <title>发刊词 | 一个中国人是怎样登上巅峰的？</title>
       <description>科学人物课：杨振宁</description>
       <itunes:author>卓克</itunes:author>
