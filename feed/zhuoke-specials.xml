@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" version="2.0">
+  <channel>
+    <title>卓克专题</title>
+    <link>https://github.com/quantum-ctrl/podcast/releases/tag/zhuoke-hawking-pilot</link>
+    <description>卓克专题课程。当前试点为《科学人物课：霍金》。</description>
+    <language>zh-cn</language>
+    <atom:link href="https://raw.githubusercontent.com/quantum-ctrl/podcast/main/feed/zhuoke-specials.xml" rel="self" type="application/rss+xml" />
+    <itunes:author>卓克</itunes:author>
+    <itunes:image href="https://raw.githubusercontent.com/quantum-ctrl/podcast/main/feed/zhuoke-specials.png" />
+    <itunes:category text="Science" />
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:type>serial</itunes:type>
+    <itunes:block>Yes</itunes:block>
+    <item>
+      <title>科学成就：奇点定理和霍金辐射</title>
+      <description>《科学人物课：霍金》第 1 讲</description>
+      <link>https://www.dedao.cn/course/article?id=Ozpeyw8lG6QaXknnEEJRd1ZoA75NLB</link>
+      <guid isPermaLink="false">dedao-Ozpeyw8lG6QaXknnEEJRd1ZoA75NLB</guid>
+      <pubDate>Sun, 25 Aug 2019 08:58:00 GMT</pubDate>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/zhuoke-hawking-pilot/hawking-01.m4a" length="6880512" type="audio/x-m4a" />
+      <itunes:season>1</itunes:season>
+      <itunes:episode>1</itunes:episode>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:duration>668</itunes:duration>
+    </item>
+  </channel>
+</rss>

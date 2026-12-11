@@ -48,8 +48,7 @@ def prepare(directory, cookie):
     (directory / "episode.json").write_text(json.dumps(metadata), encoding="utf-8")
 
 
-def verify_release(path, url):
-    size = path.stat().st_size
+def verify_release(url, size, source_path=None):
     opener = build_opener(PreserveHeadRedirect())
     with opener.open(Request(url, method="HEAD"), timeout=30) as response:
         content_type = response.headers.get_content_type()
@@ -59,17 +58,20 @@ def verify_release(path, url):
     # GitHub's download redirect can serve a generic MIME type. Verify the bytes and audio below.
     print(f"HEAD 200, {content_type}, {size} bytes.", flush=True)
 
-    with path.open("rb") as source:
-        for start in (0, size // 2, size - 1024):
-            end = start + 1023
-            request = Request(url, headers={"Range": f"bytes={start}-{end}"})
-            with opener.open(request, timeout=30) as response:
-                if response.status != 206 or response.headers.get("Content-Range") != f"bytes {start}-{end}/{size}":
-                    raise RuntimeError(f"Release did not honor the byte range {start}-{end}.")
+    for start in (0, size // 2, size - 1024):
+        end = start + 1023
+        request = Request(url, headers={"Range": f"bytes={start}-{end}"})
+        with opener.open(request, timeout=30) as response:
+            data = response.read(1025)
+            if (response.status != 206 or response.headers.get("Content-Range") != f"bytes {start}-{end}/{size}"
+                    or len(data) != 1024):
+                raise RuntimeError(f"Release did not honor the byte range {start}-{end}.")
+        if source_path is not None:
+            with source_path.open("rb") as source:
                 source.seek(start)
-                if response.read(1025) != source.read(1024):
+                if data != source.read(1024):
                     raise RuntimeError(f"Release byte range {start}-{end} did not match the verified audio.")
-            print(f"Range {start}-{end}: HTTP 206, bytes matched.", flush=True)
+        print(f"Range {start}-{end}: HTTP 206, {len(data)} bytes.", flush=True)
 
     for position in (0, 330, 620):
         progress = run_media([
@@ -83,13 +85,10 @@ def verify_release(path, url):
         print(f"Decoded Release audio after seeking to {position}s.", flush=True)
 
 
-def write_feed(directory, repository):
-    path = directory / ASSET
+def write_feed(repository, size, metadata):
     github = f"https://github.com/{repository}"
     media_url = f"{github}/releases/download/{TAG}/{ASSET}"
-    verify_release(path, media_url)
     raw = f"https://raw.githubusercontent.com/{repository}/main"
-    metadata = json.loads((directory / "episode.json").read_text(encoding="utf-8"))
     timestamp = metadata.get("published_at")
     # The original episode page shows 2019-08-25 16:58 in Beijing time.
     published = (datetime.fromtimestamp(timestamp, timezone.utc) if isinstance(timestamp, int) and timestamp > 0
@@ -117,7 +116,7 @@ def write_feed(directory, repository):
     ET.SubElement(item, "link").text = f"https://www.dedao.cn/course/article?id={ARTICLE_ID}"
     ET.SubElement(item, "guid", {"isPermaLink": "false"}).text = f"dedao-{ARTICLE_ID}"
     ET.SubElement(item, "pubDate").text = format_datetime(published, usegmt=True)
-    ET.SubElement(item, "enclosure", {"url": media_url, "length": str(path.stat().st_size), "type": "audio/x-m4a"})
+    ET.SubElement(item, "enclosure", {"url": media_url, "length": str(size), "type": "audio/x-m4a"})
     ET.SubElement(item, f"{{{ITUNES}}}season").text = "1"
     ET.SubElement(item, f"{{{ITUNES}}}episode").text = "1"
     ET.SubElement(item, f"{{{ITUNES}}}episodeType").text = "full"
@@ -138,4 +137,9 @@ if __name__ == "__main__":
     if args.stage == "prepare":
         prepare(args.directory, os.environ.pop("DEDAO_COOKIE", "").removeprefix("Cookie:").strip())
     else:
-        write_feed(args.directory, os.environ["GITHUB_REPOSITORY"])
+        repository = os.environ["GITHUB_REPOSITORY"]
+        path = args.directory / ASSET
+        size = path.stat().st_size
+        verify_release(f"https://github.com/{repository}/releases/download/{TAG}/{ASSET}", size, path)
+        metadata = json.loads((args.directory / "episode.json").read_text(encoding="utf-8"))
+        write_feed(repository, size, metadata)
