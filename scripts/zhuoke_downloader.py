@@ -13,7 +13,7 @@ from playwright.sync_api import sync_playwright
 
 COURSE_URL = "https://www.dedao.cn/course/detail?id=zdev25Ro61ZXRQksRQJNQ4G809xMAw"
 AUDIO_DIR = Path(__file__).resolve().parents[1] / "audios" / "zhuoke"
-TITLE = re.compile(r"(?m)^\s*([0-9]{3})｜([^\n]+)")
+TITLE = re.compile(r"^\s*([0-9]{3})｜([^\n]+)", re.MULTILINE)
 MANIFEST = re.compile(r"https://m\.igetget\.com/ddmedia/public/v1/m3u8/\d+/\d+/m\.m3u8")
 ARCHIVE_BASELINE = 205
 
@@ -42,12 +42,12 @@ def latest_titles(page, archived_through):
 
         next_number = f"{max(map(int, absent)):03d}｜"
         page.locator(".course-schedule .ps").evaluate("element => { element.scrollTop = element.scrollHeight; }")
-        page.locator("li").filter(has_text=re.compile(rf"(?m)^\s*{next_number}")).first.wait_for(timeout=15_000)
+        page.locator("li").filter(has_text=re.compile(rf"^\s*{next_number}", re.MULTILINE)).first.wait_for(timeout=15_000)
 
 
 def episode_manifest(page, number):
     prefix = f"{number}｜"
-    page.locator("li").filter(has_text=re.compile(rf"(?m)^\s*{prefix}")).first.click()
+    page.locator("li").filter(has_text=re.compile(rf"^\s*{prefix}", re.MULTILINE)).first.click()
     page.wait_for_function("prefix => document.title.startsWith(prefix)", arg=prefix)
     player = page.context.new_page()
     try:
