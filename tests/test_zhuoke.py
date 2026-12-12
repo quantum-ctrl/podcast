@@ -151,7 +151,8 @@ class ZhuokeFeedTests(unittest.TestCase):
         legacy = archive_feed.match_legacy(rows, self.items())
         self.assertEqual(set(legacy), {"existing"})
         url = "https://github.com/quantum-ctrl/podcast/releases/download/zhuoke-technology-5/older.m4a"
-        archive_feed.write_course_feed(self.feed_path, course, rows, {"older": {"browser_download_url": url, "size": 500}},
+        asset = {"name": "older.m4a", "browser_download_url": url.replace(course.tag, "untagged-draft"), "size": 500}
+        archive_feed.write_course_feed(self.feed_path, course, rows, {"older": asset},
                                        "quantum-ctrl/podcast")
         imported = {item.findtext("guid"): item for item in self.items()}
         existing = imported[original[0]]
@@ -161,3 +162,10 @@ class ZhuokeFeedTests(unittest.TestCase):
         self.assertEqual(existing.findtext(archive_feed.itunes("episode")), "211")
         self.assertEqual(len(imported), 3)
         self.assertIn(url, [item.find("enclosure").get("url") for item in imported.values()])
+        existing_feed = ET.parse(self.feed_path)
+        previous = next(item for item in existing_feed.findall("./channel/item") if item.findtext("title") == "补档")
+        previous.find("enclosure").set("url", asset["browser_download_url"])
+        existing_feed.write(self.feed_path, encoding="utf-8")
+        archive_feed.write_course_feed(self.feed_path, course, rows, {"older": asset}, "quantum-ctrl/podcast")
+        self.assertEqual(len(self.items()), 3)
+        self.assertIn(url, [item.find("enclosure").get("url") for item in self.items()])

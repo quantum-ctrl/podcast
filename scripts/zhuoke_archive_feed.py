@@ -6,6 +6,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from email.utils import format_datetime, parsedate_to_datetime
 from pathlib import Path
+from urllib.parse import quote, urlsplit
 
 from generate_zhuoke_feed import ITUNES, episode_number
 from zhuoke_courses import COURSES, SPECIALS, episode_parts
@@ -89,6 +90,8 @@ def write_course_feed(path, course, rows, available, repository):
     originals = legacy_numbered_items(existing, repository) if course.slug == "technology-5" else []
     legacy = match_legacy(rows, originals)
     by_url = {enclosure_url(item): item for item in existing}
+    by_guid = {item.findtext("guid"): item for item in existing}
+    release_base = f"https://github.com/{repository}/releases/download/"
     set_text(channel, itunes("type"), "serial")
     if course.feed == SPECIALS:
         seasons = "、".join(f"第 {c.season} 季 {c.title}" for c in COURSES if c.feed == SPECIALS)
@@ -105,15 +108,22 @@ def write_course_feed(path, course, rows, available, repository):
             asset = available.get(identity)
             if asset is None:
                 continue
-            url = asset["browser_download_url"]
+            name = asset["name"]
+            url = f"{release_base}{course.tag}/{quote(name)}"
+            guid = f"dedao-{course.id}-{identity}"
             item = by_url.get(url)
+            if item is None and guid in by_guid:
+                item = by_guid[guid]
+                current = enclosure_url(item)
+                if current.startswith(f"{release_base}untagged-") and urlsplit(current).path.endswith(f"/{quote(name)}"):
+                    item.find("enclosure").set("url", url)
             if item is None:
                 item = ET.SubElement(channel, "item")
                 set_text(item, "title", title)
                 set_text(item, "description", course.title)
                 set_text(item, itunes("author"), "卓克")
                 set_text(item, "pubDate", format_datetime(datetime.fromtimestamp(row["publish_time"], timezone.utc)))
-                ET.SubElement(item, "guid", {"isPermaLink": "false"}).text = f"dedao-{course.id}-{identity}"
+                ET.SubElement(item, "guid", {"isPermaLink": "false"}).text = guid
                 ET.SubElement(item, "enclosure", {"url": url, "length": str(asset["size"]), "type": "audio/x-m4a"})
                 set_text(item, itunes("duration"), str(row["audio"]["duration"]))
         set_episode(item, course, number, title, unnumbered_course=unnumbered_course)
