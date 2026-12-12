@@ -19,6 +19,11 @@ from zhuoke_downloader import ARTICLE_PATH, dedao_post, download_episode, episod
 
 
 HAWKING_PILOT = "Ozpeyw8lG6QaXknnEEJRd1ZoA75NLB"
+ASSET_FILENAMES = {
+    HAWKING_PILOT: "hawking-01.m4a",
+    # GitHub returned a persistent filename conflict for the article-ID-only name.
+    "yNwelz6kDn0aKeRkbBV7qLAO3Bb51j": "184-yNwelz6kDn0aKeRkbBV7qLAO3Bb51j.m4a",
+}
 
 
 class ReleaseHTTPError(RuntimeError):
@@ -146,7 +151,7 @@ def audio_rows(course, rows, cookie):
 
 
 def asset_name(row):
-    return "hawking-01.m4a" if row["enid"] == HAWKING_PILOT else f"{row['enid']}.m4a"
+    return ASSET_FILENAMES.get(row["enid"], f"{row['enid']}.m4a")
 
 
 def prepare_audio(course, row, cookie, directory):
