@@ -1,6 +1,7 @@
 """Import one authorized course into its GitHub Release and existing podcast RSS."""
 
 import argparse
+import hashlib
 import json
 import os
 import tempfile
@@ -18,6 +19,12 @@ from zhuoke_downloader import ARTICLE_PATH, dedao_post, download_episode, episod
 
 
 HAWKING_PILOT = "Ozpeyw8lG6QaXknnEEJRd1ZoA75NLB"
+
+
+class ReleaseHTTPError(RuntimeError):
+    def __init__(self, method, status):
+        super().__init__(f"GitHub Releases {method} returned HTTP {status}")
+        self.status = status
 
 
 class Releases:
@@ -39,12 +46,12 @@ class Releases:
         for attempt in range(4):
             try:
                 with urlopen(request, timeout=90) as response:
-                    return json.load(response)
+                    return None if response.status == 204 else json.load(response)
             except HTTPError as error:
                 body = error.read(2048).decode(errors="replace").lower()
                 throttled = "rate limit" in body or error.code == 429
                 if attempt == 3 or error.code not in {403, 429} or not throttled:
-                    raise RuntimeError(f"GitHub Releases {method} returned HTTP {error.code}") from None
+                    raise ReleaseHTTPError(method, error.code) from None
                 delay = int(error.headers.get("Retry-After", 60 * (2 ** attempt)))
                 if error.headers.get("X-RateLimit-Remaining") == "0":
                     reset = int(error.headers.get("X-RateLimit-Reset", 0))
@@ -74,13 +81,38 @@ class Releases:
                 if asset.get("state") == "uploaded" and asset.get("size", 0) > 0}
 
     def upload(self, release, path):
-        time.sleep(max(0, self.next_upload - time.monotonic()))
-        self.next_upload = time.monotonic() + 10
         url = release["upload_url"].partition("{")[0] + "?" + urlencode({"name": path.name})
-        asset = self.request(url, "POST", path.read_bytes(), "audio/mp4")
-        if asset["state"] != "uploaded" or asset["size"] != path.stat().st_size:
-            raise RuntimeError("GitHub release asset size did not match the verified audio")
-        return asset
+        data = path.read_bytes()
+        digest = "sha256:" + hashlib.sha256(data).hexdigest()
+        for attempt in range(4):
+            time.sleep(max(0, self.next_upload - time.monotonic()))
+            self.next_upload = time.monotonic() + 10
+            try:
+                asset = self.request(url, "POST", data, "audio/mp4")
+            except ReleaseHTTPError as error:
+                if attempt == 3 or error.status not in {422, 500, 502, 503, 504}:
+                    raise
+                assets = self.list(f"{self.api}/{release['id']}/assets")
+                existing = next((asset for asset in assets if asset["name"] == path.name), None)
+                if existing and existing["state"] == "starter":
+                    asset_api = f"{self.api}/assets/{existing['id']}"
+                    current = self.request(asset_api)
+                    if current["name"] == path.name and current["state"] == "starter":
+                        self.request(asset_api, "DELETE")
+                    else:
+                        raise RuntimeError("Release asset changed while checking the incomplete upload") from None
+                elif existing:
+                    if (existing["state"] == "uploaded" and existing["size"] == len(data)
+                            and existing.get("digest") == digest):
+                        return existing
+                    raise RuntimeError("A completed release asset already owns this name") from None
+                print(f"Retrying upload of {path.name} after HTTP {error.status}.", flush=True)
+                time.sleep(8 * (2 ** attempt))
+                continue
+            if (asset["state"] != "uploaded" or asset["size"] != len(data)
+                    or asset.get("digest") not in {None, digest}):
+                raise RuntimeError("GitHub release asset did not match the verified audio")
+            return asset
 
     def publish(self, release):
         if release["draft"]:

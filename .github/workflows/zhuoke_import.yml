@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       scope:
-        description: 'inventory, all, or one course slug from scripts/zhuoke_courses.py'
+        description: 'inventory, all, or comma-separated course slugs'
         type: string
         default: inventory
 
@@ -48,9 +48,10 @@ jobs:
           sys.path.insert(0, 'scripts')
           from zhuoke_courses import COURSES_BY_SLUG
           scope = os.environ['SCOPE']
-          if scope != 'all' and scope not in COURSES_BY_SLUG:
+          selected = list(COURSES_BY_SLUG) if scope == 'all' else list(dict.fromkeys(s.strip() for s in scope.split(',')))
+          if any(slug not in COURSES_BY_SLUG for slug in selected):
               raise SystemExit(f'Unknown course: {scope}')
-          print('courses=' + json.dumps(list(COURSES_BY_SLUG) if scope == 'all' else [scope]))
+          print('courses=' + json.dumps(selected))
           PY
 
   archive:
