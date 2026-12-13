@@ -255,3 +255,34 @@ class ZhuokeSeasonFiveTests(unittest.TestCase):
         item.find("title").text = "211不一致的节目"
         with self.assertRaisesRegex(RuntimeError, "no unique catalog match"):
             season5.match_history([item], self.rows, repo)
+
+    def test_confirmed_105_alias_shares_release_asset_without_losing_guid(self):
+        repo = "quantum-ctrl/podcast"
+        item, alias = self.items()
+        item.find("title").text = "105OLED适合桌面MiniLED适合客厅"
+        item.find(season5.itunes("episode")).text = "105"
+        row = {**self.rows[0], "title": "105｜OLED适合桌面，MiniLED适合客厅"}
+        alias.find("guid").text = season5.EPISODE_105_ALIAS
+        alias.remove(alias.find(season5.itunes("episode")))
+        alias.find(season5.itunes("episodeType")).text = "bonus"
+        for release_links in (False, True):
+            release_url = season5.release_base(repo) + season5.asset_name(row)
+            item.find("enclosure").set("url", release_url if release_links else season5.legacy_base(repo) + "105title.mp4")
+            alias.find("enclosure").set("url", release_url if release_links else season5.legacy_base(repo) + "105.mp4")
+            self.assertEqual(season5.match_history([item, alias], [row], repo), [(item, row), (alias, row)])
+
+    def test_daily_release_keeps_catalog_date_and_skips_duplicate_episode(self):
+        repo = "quantum-ctrl/podcast"
+        row = {**self.rows[0], "enid": "article212", "title": "212｜新节目"}
+        asset = {"name": season5.asset_name(row), "size": 20}
+        plan = [(212, row)]
+        with (patch.object(season5, "Releases") as client,
+              patch.object(season5, "verified_url", return_value=season5.release_base(repo) + asset["name"])):
+            client.return_value.assets.return_value = {asset["name"]: asset}
+            season5.update(plan, "cookie", repo, "token", self.feed_path)
+            before = self.feed_path.read_bytes()
+            season5.update(plan, "cookie", repo, "token", self.feed_path)
+            client.assert_called_once()
+            self.assertEqual(self.feed_path.read_bytes(), before)
+        self.assertEqual([season5.episode_key(i) for i in self.items()], [212, 211, 209])
+        self.assertEqual(self.items()[0].findtext("pubDate"), season5.publish_date(row))
