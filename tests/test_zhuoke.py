@@ -242,3 +242,16 @@ class ZhuokeSeasonFiveTests(unittest.TestCase):
             path, source = season5.prepare_asset(self.rows[0], item, "cookie", repo, self.root / "episode")
         self.assertEqual((path.name, path.read_bytes(), source), ("article211.m4a", b"audio", "reused"))
         download.assert_not_called()
+
+    def test_numeric_only_legacy_title_and_filename_require_a_unique_episode_number(self):
+        repo = "quantum-ctrl/podcast"
+        item = self.items()[0]
+        item.find("title").text = "211"
+        item.find("enclosure").set("url", season5.legacy_base(repo) + "211.mp4")
+        self.assertEqual(season5.match_history([item], self.rows, repo), [(item, self.rows[0])])
+        duplicate = {**self.rows[0], "enid": "duplicate"}
+        with self.assertRaisesRegex(RuntimeError, "no unique catalog match"):
+            season5.match_history([item], self.rows + [duplicate], repo)
+        item.find("title").text = "211不一致的节目"
+        with self.assertRaisesRegex(RuntimeError, "no unique catalog match"):
+            season5.match_history([item], self.rows, repo)

@@ -56,9 +56,12 @@ def match_history(items, rows, repository):
     """Match existing RSS entries before any uploads or RSS edits."""
     by_asset = {asset_name(row): row for row in rows}
     by_title = {}
+    by_number = {}
     for row in rows:
         number, title = episode_parts(row["title"])
         by_title.setdefault((number or 0, title_key(title)), []).append(row)
+        if number:
+            by_number.setdefault(number, []).append(row)
     result = []
     issues = []
     seen = set()
@@ -68,8 +71,13 @@ def match_history(items, rows, repository):
         if url.startswith(release_base(repository)):
             row = by_asset.get(unquote(urlsplit(url).path.rsplit("/", 1)[-1]))
             matches = [row] if row is not None else []
-        elif enclosure_name(item, legacy_base(repository)):
-            matches = by_title.get((episode_key(item), title_key(re.sub(r"^\d{3}\s*", "", title))), [])
+        elif name := enclosure_name(item, legacy_base(repository)):
+            number = episode_key(item)
+            # Some legacy entries contain only the episode number in both title and filename.
+            if number and title == Path(name).stem == f"{number:03d}":
+                matches = by_number.get(number, [])
+            else:
+                matches = by_title.get((number, title_key(re.sub(r"^\d{3}\s*", "", title))), [])
         else:
             matches = []
         if len(matches) != 1 or matches[0]["enid"] in seen:
