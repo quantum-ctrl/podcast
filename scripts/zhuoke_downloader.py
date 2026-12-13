@@ -209,7 +209,7 @@ if __name__ == "__main__":
             raise RuntimeError("Set the DEDAO_COOKIE repository secret before running the downloader.")
         if args.plan:
             episodes = missing_episodes(cookie)
-            plan = [(number, {key: row.get(key) for key in ("enid", "title", "audio")})
+            plan = [(number, {key: row.get(key) for key in ("enid", "title", "audio", "publish_time")})
                     for number, row in episodes]
             args.plan.write_text(json.dumps(plan), encoding="utf-8")
         elif args.from_plan:

@@ -33,10 +33,11 @@ class ReleaseHTTPError(RuntimeError):
 
 
 class Releases:
-    def __init__(self, repository, token):
+    def __init__(self, repository, token, *, upload_interval=10):
         self.api = f"https://api.github.com/repos/{repository}/releases"
         self.token = token
         self.next_upload = 0
+        self.upload_interval = upload_interval
 
     def request(self, url, method="GET", data=None, content_type="application/json"):
         host = urlsplit(url)
@@ -91,7 +92,7 @@ class Releases:
         digest = "sha256:" + hashlib.sha256(data).hexdigest()
         for attempt in range(4):
             time.sleep(max(0, self.next_upload - time.monotonic()))
-            self.next_upload = time.monotonic() + 10
+            self.next_upload = time.monotonic() + self.upload_interval
             try:
                 asset = self.request(url, "POST", data, "audio/mp4")
             except ReleaseHTTPError as error:

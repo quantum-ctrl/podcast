@@ -1,3 +1,4 @@
+import io
 import json
 import sys
 import tempfile
@@ -10,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import generate_zhuoke_feed as feed
 import zhuoke_archive_feed as archive_feed
 import zhuoke_downloader as downloader
+import zhuoke_season5 as season5
 from zhuoke_courses import COURSES_BY_SLUG
 
 
@@ -169,3 +171,74 @@ class ZhuokeFeedTests(unittest.TestCase):
         archive_feed.write_course_feed(self.feed_path, course, rows, {"older": asset}, "quantum-ctrl/podcast")
         self.assertEqual(len(self.items()), 3)
         self.assertIn(url, [item.find("enclosure").get("url") for item in self.items()])
+
+class ZhuokeSeasonFiveTests(unittest.TestCase):
+    make_audio = ZhuokeFeedTests.make_audio
+    items = ZhuokeFeedTests.items
+
+    def setUp(self):
+        ZhuokeFeedTests.setUp(self)
+        tree = ET.parse(self.feed_path)
+        for item, number in zip(tree.findall("./channel/item"), (211, 209)):
+            archive_feed.set_episode(item, season5.COURSE, number, item.findtext("title"))
+        tree.write(self.feed_path, encoding="utf-8")
+        self.rows = [
+            {"enid": "article211", "title": "211｜旧节目", "publish_time": 1700000000, "audio": {"duration": 30}},
+            {"enid": "article209", "title": "209｜旧节目", "publish_time": 1710000000, "audio": {"duration": 30}},
+        ]
+
+    def test_migration_reuses_uploaded_assets_and_orders_by_number(self):
+        repo = "quantum-ctrl/podcast"
+        assets = {season5.asset_name(self.rows[0]): {"name": season5.asset_name(self.rows[0]), "size": 20}}
+        path = self.make_audio(season5.asset_name(self.rows[1]))
+        assets[path.name] = {"name": path.name, "size": 20}
+        with (patch.object(season5, "fetch_course", return_value=self.rows),
+              patch.object(season5, "Releases") as client,
+              patch.object(season5, "prepare_asset", return_value=(path, "reused")) as prepare,
+              patch.object(season5.shutil, "rmtree"),
+              patch.object(season5, "verified_url", side_effect=lambda a, r: season5.release_base(r) + a["name"])):
+            releases = client.return_value
+            releases.assets.return_value = {season5.asset_name(self.rows[0]): assets[season5.asset_name(self.rows[0])]}
+            releases.upload.return_value = assets[path.name]
+            season5.migrate("cookie", repo, "token", self.feed_path)
+            prepare.assert_called_once()
+            self.assertEqual(prepare.call_args.args[0]["enid"], "article209")
+            releases.assets.return_value = assets
+            before = self.feed_path.read_bytes()
+            season5.migrate("cookie", repo, "token", self.feed_path)
+            season5.rebuild(repo, self.feed_path)
+            self.assertEqual(self.feed_path.read_bytes(), before)
+            releases.upload.assert_called_once()
+
+        self.assertEqual([i.findtext("guid") for i in self.items()], ["original-211", "original-209"])
+        self.assertEqual([i.findtext("pubDate") for i in self.items()], list(map(season5.publish_date, self.rows)))
+        self.assertTrue(all(i.find("enclosure").get("url").startswith(season5.release_base(repo)) for i in self.items()))
+
+    def test_failed_public_link_or_missing_date_keeps_original_feed(self):
+        repo = "quantum-ctrl/podcast"
+        before = self.feed_path.read_bytes()
+        with (patch.object(season5, "fetch_course", return_value=self.rows),
+              patch.object(season5, "Releases") as client,
+              patch.object(season5, "verified_url", side_effect=RuntimeError("asset unavailable"))):
+            client.return_value.assets.return_value = {
+                season5.asset_name(row): {"name": season5.asset_name(row), "size": 20} for row in self.rows
+            }
+            with self.assertRaisesRegex(RuntimeError, "asset unavailable"):
+                season5.migrate("cookie", repo, "token", self.feed_path)
+            self.assertEqual(self.feed_path.read_bytes(), before)
+            self.rows[0].pop("publish_time")
+            client.reset_mock()
+            with self.assertRaisesRegex(RuntimeError, "No valid publication time"):
+                season5.migrate("cookie", repo, "token", self.feed_path)
+            client.assert_not_called()
+
+    def test_valid_existing_m4a_is_reused_without_fetching_dedao(self):
+        repo = "quantum-ctrl/podcast"
+        item = self.items()[0]
+        item.find("enclosure").set("url", season5.legacy_base(repo) + "211.m4a")
+        with (patch.object(season5, "urlopen", return_value=io.BytesIO(b"audio")),
+              patch.object(season5, "verify_audio", return_value=8.0),
+              patch.object(season5, "prepare_audio") as download):
+            path, source = season5.prepare_asset(self.rows[0], item, "cookie", repo, self.root / "episode")
+        self.assertEqual((path.name, path.read_bytes(), source), ("article211.m4a", b"audio", "reused"))
+        download.assert_not_called()

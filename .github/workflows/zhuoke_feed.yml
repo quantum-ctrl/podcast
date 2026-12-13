@@ -1,10 +1,6 @@
 name: Zhuoke Podcast Feed
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'audios/zhuoke/**'
   schedule:
     # 21:00 Beijing time (13:00 UTC), Monday through Saturday.
     - cron: '0 13 * * 1-6'
@@ -14,6 +10,10 @@ on:
         description: Download missing new episodes before updating the feed
         type: boolean
         default: true
+      migrate_season_5:
+        description: Move existing season 5 audio to Releases and repair publication dates
+        type: boolean
+        default: false
 
 concurrency:
   group: zhuoke-podcast-${{ github.ref }}
@@ -22,11 +22,12 @@ concurrency:
 jobs:
   generate-feed:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: ${{ inputs.migrate_season_5 && 150 || 20 }}
     permissions:
       contents: write
     env:
-      AUTO_DOWNLOAD: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.download)) && 'true' || 'false' }}
+      MIGRATE: ${{ inputs.migrate_season_5 && 'true' || 'false' }}
+      AUTO_DOWNLOAD: ${{ (github.event_name == 'schedule' || inputs.download) && 'true' || 'false' }}
 
     steps:
       - name: Checkout repository
@@ -42,7 +43,7 @@ jobs:
 
       - name: Check for missing Zhuoke episodes
         id: check
-        if: env.AUTO_DOWNLOAD == 'true'
+        if: env.AUTO_DOWNLOAD == 'true' && env.MIGRATE == 'false'
         env:
           DEDAO_COOKIE: ${{ secrets.DEDAO_COOKIE }}
         run: |
@@ -54,38 +55,38 @@ jobs:
           fi
 
       - name: Install audio tools
-        if: env.AUTO_DOWNLOAD == 'false' || steps.check.outputs.has_updates == 'true'
+        if: env.MIGRATE == 'true' || steps.check.outputs.has_updates == 'true'
         run: |
           if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
             sudo apt-get update
-            sudo apt-get install -y ffmpeg
+            sudo apt-get install -y --no-install-recommends ffmpeg
           fi
 
-      - name: Download episodes and add them to RSS
+      - name: Migrate existing season 5 audio and dates
+        if: env.MIGRATE == 'true'
+        env:
+          DEDAO_COOKIE: ${{ secrets.DEDAO_COOKIE }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/zhuoke_season5.py --migrate
+
+      - name: Publish new episodes and add them to RSS
         if: steps.check.outputs.has_updates == 'true'
         env:
           DEDAO_COOKIE: ${{ secrets.DEDAO_COOKIE }}
-        run: |
-          python3 scripts/zhuoke_downloader.py --from-plan "$RUNNER_TEMP/zhuoke-plan.json"
-          python3 scripts/generate_zhuoke_feed.py
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/zhuoke_season5.py --from-plan "$RUNNER_TEMP/zhuoke-plan.json"
 
-      - name: Check out Zhuoke audio archive for full rebuild
-        if: env.AUTO_DOWNLOAD == 'false'
-        run: git sparse-checkout add audios/zhuoke
-
-      - name: Rebuild Zhuoke RSS from the archive
-        if: env.AUTO_DOWNLOAD == 'false'
-        run: python3 scripts/generate_zhuoke_feed.py --rebuild
+      - name: Reconcile season 5 RSS order
+        if: env.AUTO_DOWNLOAD == 'false' && env.MIGRATE == 'false'
+        run: python3 scripts/zhuoke_season5.py --rebuild
 
       - name: Commit and push changes
-        if: env.AUTO_DOWNLOAD == 'false' || steps.check.outputs.has_updates == 'true'
+        if: env.MIGRATE == 'true' || env.AUTO_DOWNLOAD == 'false' || steps.check.outputs.has_updates == 'true'
         run: |
           git config --local user.email 'action@github.com'
           git config --local user.name 'GitHub Action'
-          git add --sparse -- audios/zhuoke feed/kjck_podcast.xml
-          if git diff --staged --quiet; then
-            echo 'No changes to commit'
-          else
+          git add -- feed/kjck_podcast.xml
+          if ! git diff --staged --quiet; then
             git commit -m 'Auto-generate Zhuoke podcast feed'
             git push || { git pull --rebase && git push; }
           fi
