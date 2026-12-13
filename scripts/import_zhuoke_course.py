@@ -23,6 +23,8 @@ ASSET_FILENAMES = {
     HAWKING_PILOT: "hawking-01.m4a",
     # GitHub returned a persistent filename conflict for the article-ID-only name.
     "yNwelz6kDn0aKeRkbBV7qLAO3Bb51j": "184-yNwelz6kDn0aKeRkbBV7qLAO3Bb51j.m4a",
+    # Release filenames collide case-insensitively with vz6E94NYDg2JjQWEOGVL3rAkWQjnwp.
+    "vz6E94NYDg2JjQWEoGVL3rAkWQjnwp": "016-vz6E94NYDg2JjQWEoGVL3rAkWQjnwp.m4a",
 }
 
 
