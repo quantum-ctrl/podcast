@@ -91,7 +91,14 @@ jobs:
           COURSE: ${{ matrix.course }}
           DEDAO_COOKIE: ${{ secrets.DEDAO_COOKIE }}
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/import_zhuoke_course.py "$COURSE"
+        run: |
+          if [ "$COURSE" = 'technology-5' ]; then
+            python3 scripts/zhuoke_season5.py --migrate
+            python3 scripts/zhuoke_downloader.py --plan "$RUNNER_TEMP/zhuoke-plan.json"
+            python3 scripts/zhuoke_season5.py --from-plan "$RUNNER_TEMP/zhuoke-plan.json"
+          else
+            python3 scripts/import_zhuoke_course.py "$COURSE"
+          fi
       - name: Publish new RSS entries
         if: ${{ !cancelled() && (steps.archive.outcome == 'success' || steps.archive.outcome == 'failure') }}
         env:
