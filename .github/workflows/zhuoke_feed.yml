@@ -6,8 +6,8 @@ on:
     paths:
       - 'audios/zhuoke/**'
   schedule:
-    # 20:25 Beijing time, after the usual 19:17 release.
-    - cron: '25 12 * * 1-6'
+    # 21:00 Beijing time (13:00 UTC), Monday through Saturday.
+    - cron: '0 13 * * 1-6'
   workflow_dispatch:
     inputs:
       download:
