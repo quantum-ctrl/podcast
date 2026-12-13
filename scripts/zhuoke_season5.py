@@ -24,6 +24,8 @@ from zhuoke_downloader import ARTICLE_PATH, dedao_post, run_media
 
 COURSE = COURSES_BY_SLUG["technology-5"]
 ARTICLE_ID = re.compile(r"[A-Za-z0-9]+")
+# 105.mp4 and the named episode 105 have identical encoded and decoded audio.
+EPISODE_105_ALIAS = "zhuoke_b93d605547a1ee35e0a233ad85b39218"
 
 
 def season_items(channel):
@@ -65,7 +67,11 @@ def match_history(items, rows, repository):
     result = []
     issues = []
     seen = set()
+    alias = None
     for item in items:
+        if item.findtext("guid") == EPISODE_105_ALIAS:
+            alias = item
+            continue
         title = item.findtext("title", "")
         url = enclosure_url(item)
         if url.startswith(release_base(repository)):
@@ -94,6 +100,14 @@ def match_history(items, rows, repository):
             continue
         seen.add(row["enid"])
         result.append((item, row))
+    if alias is not None:
+        candidates = [row for item, row in result if episode_key(item) == 105]
+        if len(candidates) == 1 and not episode_key(alias) and enclosure_url(alias) in {
+            legacy_base(repository) + "105.mp4", release_base(repository) + asset_name(candidates[0]),
+        }:
+            result.append((alias, candidates[0]))
+        else:
+            issues.append("105 (could not resolve the verified duplicate audio)")
     if issues:
         raise RuntimeError("Review these season 5 entries:\n" + "\n".join(issues))
     return result
@@ -200,8 +214,14 @@ def publish(rows_and_items, cookie, repository, token, tree, channel, path):
     releases = Releases(repository, token, upload_interval=2)
     release = releases.release(COURSE)
     assets = releases.assets(release)
-    pending = [(item, row) for item, row in rows_and_items if asset_name(row) not in assets]
-    counts = {"existing": len(rows_and_items) - len(pending), "reused": 0, "downloaded": 0}
+    missing = {}
+    for item, row in rows_and_items:
+        name = asset_name(row)
+        if name not in assets:
+            missing.setdefault(name, (item, row))
+    pending = list(missing.values())
+    counts = {"existing": len({asset_name(row) for _, row in rows_and_items}) - len(pending),
+              "reused": 0, "downloaded": 0}
     print(f"{len(rows_and_items)} episodes checked, {len(pending)} Release assets to prepare.", flush=True)
     with tempfile.TemporaryDirectory() as directory, ThreadPoolExecutor(max_workers=4) as pool:
         # Keep at most four local preparations ahead of the upload loop.
