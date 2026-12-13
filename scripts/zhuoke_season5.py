@@ -26,6 +26,7 @@ COURSE = COURSES_BY_SLUG["technology-5"]
 ARTICLE_ID = re.compile(r"[A-Za-z0-9]+")
 # 105.mp4 and the named episode 105 have identical encoded and decoded audio.
 EPISODE_105_ALIAS = "zhuoke_b93d605547a1ee35e0a233ad85b39218"
+ALIAS_QUERY = "?entry=legacy-105"
 
 
 def season_items(channel):
@@ -102,7 +103,7 @@ def match_history(items, rows, repository):
         result.append((item, row))
     if alias is not None:
         candidates = [row for item, row in result if episode_key(item) == 105]
-        if len(candidates) == 1 and not episode_key(alias) and enclosure_url(alias) in {
+        if len(candidates) == 1 and not episode_key(alias) and enclosure_url(alias).removesuffix(ALIAS_QUERY) in {
             legacy_base(repository) + "105.mp4", release_base(repository) + asset_name(candidates[0]),
         }:
             result.append((alias, candidates[0]))
@@ -176,8 +177,10 @@ def prepare_asset(row, old_item, cookie, repository, directory):
     return prepare_audio(COURSE, row, cookie, directory), "downloaded"
 
 
-def verified_url(asset, repository):
+def verified_url(asset, repository, *, alias=False):
     url = release_base(repository) + quote(asset["name"])
+    if alias:
+        url += ALIAS_QUERY
     request = Request(url, headers={"Range": "bytes=0-0"})
     try:
         with urlopen(request, timeout=30) as response:
@@ -240,17 +243,22 @@ def publish(rows_and_items, cookie, repository, token, tree, channel, path):
                     raise RuntimeError(f"{row['title']}: {error}") from None
     releases.publish(release)
     selected = [assets[asset_name(row)] for _, row in rows_and_items]
+    def check_asset(pair):
+        (item, _), asset = pair
+        if item is not None and item.findtext("guid") == EPISODE_105_ALIAS:
+            return verified_url(asset, repository, alias=True)
+        return verified_url(asset, repository)
+
     with ThreadPoolExecutor(max_workers=8) as pool:
-        urls = list(pool.map(lambda asset: verified_url(asset, repository), selected))
+        urls = list(pool.map(check_asset, zip(rows_and_items, selected)))
 
     changed = False
     for (item, row), asset, url in zip(rows_and_items, selected, urls):
         date = publish_date(row)
-        enclosure = {"url": url, "length": str(asset["size"]), "type": "audio/x-m4a"}
+        number, title = episode_parts(row["title"])
+        enclosure = {"url": url, "length": str(asset["size"]), "type": "audio/mp4"}
         if item is None:
-            number, title = episode_parts(row["title"])
             item = ET.Element("item")
-            set_text(item, "title", title)
             set_text(item, "description", COURSE.title)
             set_text(item, itunes("author"), "卓克")
             set_text(item, itunes("duration"), str(int(row["audio"]["duration"])))
@@ -258,6 +266,11 @@ def publish(rows_and_items, cookie, repository, token, tree, channel, path):
             ET.SubElement(item, "enclosure")
             set_episode(item, COURSE, number, title)
             channel.insert(list(channel).index(season_items(channel)[0]), item)
+            changed = True
+        if item.findtext("guid") == EPISODE_105_ALIAS:
+            title += "（旧条目）"
+        if item.findtext("title") != title:
+            set_text(item, "title", title)
             changed = True
         if item.findtext("pubDate") != date or item.find("enclosure").attrib != enclosure:
             set_text(item, "pubDate", date)

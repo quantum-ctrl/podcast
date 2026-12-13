@@ -212,6 +212,8 @@ class ZhuokeSeasonFiveTests(unittest.TestCase):
 
         self.assertEqual([i.findtext("guid") for i in self.items()], ["original-211", "original-209"])
         self.assertEqual([i.findtext("pubDate") for i in self.items()], list(map(season5.publish_date, self.rows)))
+        self.assertEqual([i.findtext("title") for i in self.items()], ["旧节目", "旧节目"])
+        self.assertTrue(all(i.find("enclosure").get("type") == "audio/mp4" for i in self.items()))
         self.assertTrue(all(i.find("enclosure").get("url").startswith(season5.release_base(repo)) for i in self.items()))
 
     def test_failed_public_link_or_missing_date_keeps_original_feed(self):
@@ -268,7 +270,7 @@ class ZhuokeSeasonFiveTests(unittest.TestCase):
         for release_links in (False, True):
             release_url = season5.release_base(repo) + season5.asset_name(row)
             item.find("enclosure").set("url", release_url if release_links else season5.legacy_base(repo) + "105title.mp4")
-            alias.find("enclosure").set("url", release_url if release_links else season5.legacy_base(repo) + "105.mp4")
+            alias.find("enclosure").set("url", release_url + season5.ALIAS_QUERY if release_links else season5.legacy_base(repo) + "105.mp4")
             self.assertEqual(season5.match_history([item, alias], [row], repo), [(item, row), (alias, row)])
 
     def test_daily_release_keeps_catalog_date_and_skips_duplicate_episode(self):
