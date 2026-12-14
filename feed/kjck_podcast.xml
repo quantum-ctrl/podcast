@@ -3,7 +3,7 @@
   <channel>
     <title>卓克-科技参考</title>
     <itunes:author>卓克</itunes:author>
-    <itunes:image href="https://piccdn3.umiwi.com/img/202011/03/202011032054372409251528.jpeg" />
+    <itunes:image href="https://raw.githubusercontent.com/quantum-ctrl/podcast/main/feed/zhuoke-technology-cover.jpg" />
     <description>卓克科技参考播客 - 这是一个为您提供最新科技动态和深度解析的独立播客。涵盖人工智能、基础科学、前沿技术等多个领域，致力于传播科学思维和科技常感。</description>
     <language>zh-cn</language>
     <link>https://raw.githubusercontent.com/quantum-ctrl/podcast/main</link>

@@ -7,7 +7,7 @@
     <language>zh-cn</language>
     <atom:link href="https://raw.githubusercontent.com/quantum-ctrl/podcast/main/feed/zhuoke-specials.xml" rel="self" type="application/rss+xml" />
     <itunes:author>卓克</itunes:author>
-    <itunes:image href="https://raw.githubusercontent.com/quantum-ctrl/podcast/main/feed/zhuoke-specials.png" />
+    <itunes:image href="https://raw.githubusercontent.com/quantum-ctrl/podcast/main/feed/zhuoke-specials-cover.jpg" />
     <itunes:category text="Science" />
     <itunes:explicit>false</itunes:explicit>
     <itunes:type>serial</itunes:type>
