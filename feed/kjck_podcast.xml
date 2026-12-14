@@ -14,6 +14,18 @@
     <podcast:guid>76722d3d-355b-513b-a9a3-52467144709d</podcast:guid>
     <itunes:type>serial</itunes:type>
     <item>
+      <description>卓克·科技参考5</description>
+      <itunes:author>卓克</itunes:author>
+      <itunes:duration>831</itunes:duration>
+      <guid isPermaLink="false">dedao-zdev25Ro61ZXRQksRQJNQ4G809xMAw-v5WgnrDGd8bKNdoPRGJMNRm1wO264y</guid>
+      <enclosure url="https://github.com/quantum-ctrl/podcast/releases/download/zhuoke-technology-5/v5WgnrDGd8bKNdoPRGJMNRm1wO264y.m4a" length="8555436" type="audio/mp4" />
+      <itunes:season>5</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>213</itunes:episode>
+      <title>文字的演化（4）：初代文字的消失</title>
+      <pubDate>Mon, 14 Dec 2026 11:17:00 +0000</pubDate>
+    </item>
+    <item>
       <title>问答：怎么看待AI短剧？形容词是名词的敌人吗？</title>
       <itunes:author>卓克</itunes:author>
       <pubDate>Sat, 12 Dec 2026 11:17:00 +0000</pubDate>
