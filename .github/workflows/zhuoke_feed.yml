@@ -2,8 +2,8 @@ name: Zhuoke Podcast Feed
 
 on:
   schedule:
-    # 21:00 Beijing time (13:00 UTC), Monday through Saturday.
-    - cron: '0 13 * * 1-6'
+    # 20:00 Beijing time (12:00 UTC), Monday through Saturday.
+    - cron: '0 12 * * 1-6'
   workflow_dispatch:
 
 concurrency:
