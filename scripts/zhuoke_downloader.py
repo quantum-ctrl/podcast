@@ -6,6 +6,7 @@ import os
 import re
 import subprocess
 import tempfile
+import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.error import URLError
@@ -120,10 +121,14 @@ def run_media(command):
         raise RuntimeError(f"{command[0]} could not read or validate the complete audio.") from None
 
 
-def download_episode(number, title, url, playlist, *, destination=None):
+def audio_filename(number, title):
     # Match the archive's numbered filenames and keep XML/URL punctuation out of the filename.
     safe_title = "".join(character for character in title if character.isalnum())
-    destination = destination or AUDIO_DIR / f"{number}{safe_title}.m4a"
+    return f"{number}{safe_title}.m4a"
+
+
+def download_episode(number, title, url, playlist, *, destination=None):
+    destination = destination or AUDIO_DIR / audio_filename(number, title)
     expected = manifest_duration(playlist)
     destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=destination.parent) as directory:
@@ -142,6 +147,18 @@ def download_episode(number, title, url, playlist, *, destination=None):
         run_media(["ffmpeg", "-v", "error", "-nostdin", "-xerror", "-i", str(temporary), "-f", "null", "-"])
         temporary.replace(destination)
     print(f"Saved {destination.name}", flush=True)
+
+
+def download_course_audio(number, title, row, cookie, *, course_id, destination):
+    for attempt in range(2):
+        try:
+            url, playlist = episode_manifest(row, cookie, course_id=course_id)
+            download_episode(number, title, url, playlist, destination=destination)
+            return
+        except (RuntimeError, ValueError):
+            if attempt:
+                raise
+            time.sleep(3)
 
 
 def archived_numbers():

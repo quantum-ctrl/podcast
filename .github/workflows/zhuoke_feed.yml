@@ -2,8 +2,8 @@ name: Zhuoke Podcast Feed
 
 on:
   schedule:
-    # 20:00 Beijing time (12:00 UTC), Monday through Saturday.
-    - cron: '0 12 * * 1-6'
+    # 22:00 Beijing time (14:00 UTC), Monday through Saturday.
+    - cron: '0 14 * * 1-6'
   workflow_dispatch:
 
 concurrency:
@@ -49,11 +49,10 @@ jobs:
             sudo apt-get install -y --no-install-recommends ffmpeg
           fi
 
-      - name: Publish new episodes and add them to RSS
+      - name: Download new episodes and add them to RSS
         if: steps.check.outputs.has_updates == 'true'
         env:
           DEDAO_COOKIE: ${{ secrets.DEDAO_COOKIE }}
-          GH_TOKEN: ${{ github.token }}
         run: python3 scripts/zhuoke_season5.py --from-plan "$RUNNER_TEMP/zhuoke-plan.json"
 
       - name: Commit and push changes
@@ -61,7 +60,7 @@ jobs:
         run: |
           git config --local user.email 'action@github.com'
           git config --local user.name 'GitHub Action'
-          git add -- feed/kjck_podcast.xml
+          git add --sparse --ignore-removal -- audios/zhuoke feed/kjck_podcast.xml
           if ! git diff --staged --quiet; then
             git commit -m 'Auto-generate Zhuoke podcast feed'
             git push || { git pull --rebase && git push; }

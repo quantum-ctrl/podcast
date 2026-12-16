@@ -1,4 +1,3 @@
-import io
 import json
 import sys
 import tempfile
@@ -173,118 +172,94 @@ class ZhuokeFeedTests(unittest.TestCase):
         self.assertIn(url, [item.find("enclosure").get("url") for item in self.items()])
 
 class ZhuokeSeasonFiveTests(unittest.TestCase):
-    make_audio = ZhuokeFeedTests.make_audio
     items = ZhuokeFeedTests.items
+    repository = "quantum-ctrl/podcast"
 
     def setUp(self):
         ZhuokeFeedTests.setUp(self)
+        self.audio_dir = self.root / "audios/zhuoke"
         tree = ET.parse(self.feed_path)
-        for item, number in zip(tree.findall("./channel/item"), (211, 209)):
+        items = tree.findall("./channel/item")
+        for item, number in zip(items, (211, 209)):
             archive_feed.set_episode(item, season5.COURSE, number, item.findtext("title"))
+        other_season = ET.SubElement(tree.getroot().find("channel"), "item")
+        ET.SubElement(other_season, "title").text = "第四季节目"
+        ET.SubElement(other_season, season5.itunes("season")).text = "4"
+        ET.SubElement(other_season, "enclosure", {
+            "url": "https://github.com/quantum-ctrl/podcast/releases/download/zhuoke-technology-4/old.m4a",
+            "length": "42", "type": "audio/mp4",
+        })
         tree.write(self.feed_path, encoding="utf-8")
-        self.rows = [
-            {"enid": "article211", "title": "211｜旧节目", "publish_time": 1700000000, "audio": {"duration": 30}},
-            {"enid": "article209", "title": "209｜旧节目", "publish_time": 1710000000, "audio": {"duration": 30}},
-        ]
+        self.row = {"enid": "article212", "title": "212｜新节目", "publish_time": 1700000000,
+                    "audio": {"duration": 30}}
 
-    def test_migration_reuses_uploaded_assets_and_orders_by_number(self):
-        repo = "quantum-ctrl/podcast"
-        assets = {season5.asset_name(self.rows[0]): {"name": season5.asset_name(self.rows[0]), "size": 20}}
-        path = self.make_audio(season5.asset_name(self.rows[1]))
-        assets[path.name] = {"name": path.name, "size": 20}
-        with (patch.object(season5, "fetch_course", return_value=self.rows),
-              patch.object(season5, "Releases") as client,
-              patch.object(season5, "prepare_asset", return_value=(path, "reused")) as prepare,
-              patch.object(season5.shutil, "rmtree"),
-              patch.object(season5, "verified_url", side_effect=lambda a, r: season5.release_base(r) + a["name"])):
-            releases = client.return_value
-            releases.assets.return_value = {season5.asset_name(self.rows[0]): assets[season5.asset_name(self.rows[0])]}
-            releases.upload.return_value = assets[path.name]
-            season5.migrate("cookie", repo, "token", self.feed_path)
-            prepare.assert_called_once()
-            self.assertEqual(prepare.call_args.args[0]["enid"], "article209")
-            releases.assets.return_value = assets
+    def update(self, plan):
+        season5.update(plan, "cookie", self.repository, self.feed_path, self.audio_dir)
+
+    @staticmethod
+    def save_audio(number, title, row, cookie, *, course_id, destination):
+        destination.write_bytes(b"audio")
+
+    def test_daily_update_saves_audio_and_keeps_catalog_metadata_and_other_seasons(self):
+        def serialized(items):
+            result = []
+            for item in items:
+                item.tail = None
+                ET.indent(item, space="  ")
+                result.append(ET.tostring(item))
+            return result
+
+        previous_items = serialized(self.items())
+        plan = [(212, self.row), (212, self.row)]
+        with patch.object(season5, "download_course_audio", side_effect=self.save_audio) as download:
+            self.update(plan)
             before = self.feed_path.read_bytes()
-            season5.migrate("cookie", repo, "token", self.feed_path)
-            season5.rebuild(repo, self.feed_path)
-            self.assertEqual(self.feed_path.read_bytes(), before)
-            releases.upload.assert_called_once()
+            self.update(plan)
+            download.assert_called_once()
+            self.assertEqual(download.call_args.args[:2], ("212", "新节目"))
 
-        self.assertEqual([i.findtext("guid") for i in self.items()], ["original-211", "original-209"])
-        self.assertEqual([i.findtext("pubDate") for i in self.items()], list(map(season5.publish_date, self.rows)))
-        self.assertEqual([i.findtext("title") for i in self.items()], ["旧节目", "旧节目"])
-        self.assertTrue(all(i.find("enclosure").get("type") == "audio/mp4" for i in self.items()))
-        self.assertTrue(all(i.find("enclosure").get("url").startswith(season5.release_base(repo)) for i in self.items()))
+        self.assertEqual(self.feed_path.read_bytes(), before)
+        new, *unchanged = self.items()
+        self.assertEqual(serialized(unchanged), previous_items)
+        self.assertEqual(new.findtext("title"), "新节目")
+        self.assertEqual(new.findtext("guid"), f"dedao-{season5.COURSE.id}-article212")
+        self.assertEqual(new.findtext("pubDate"), season5.publish_date(self.row))
+        self.assertEqual(new.findtext(season5.itunes("duration")), "30")
+        self.assertEqual(new.find("enclosure").attrib, {
+            "url": season5.audio_base(self.repository) + "212%E6%96%B0%E8%8A%82%E7%9B%AE.m4a",
+            "length": "5", "type": "audio/mp4",
+        })
+        self.assertEqual((self.audio_dir / "212新节目.m4a").read_bytes(), b"audio")
 
-    def test_failed_public_link_or_missing_date_keeps_original_feed(self):
-        repo = "quantum-ctrl/podcast"
+    def test_article_detail_audio_is_reused_by_the_downloader(self):
+        audio = {"duration": 30, "mp3_play_url": "test-manifest"}
+        detail = {"article_info": {"audio": audio}}
+        row = {**self.row, "audio": None}
+        with (patch.object(season5, "dedao_post", return_value=detail) as request,
+              patch.object(season5, "download_course_audio", side_effect=self.save_audio) as download):
+            self.update([(212, row)])
+        request.assert_called_once_with(season5.ARTICLE_PATH, {"detail_id": "article212"}, "cookie")
+        self.assertEqual(download.call_args.args[2]["audio"], audio)
+
+    def test_empty_plan_does_not_change_feed_or_create_archive_directory(self):
         before = self.feed_path.read_bytes()
-        with (patch.object(season5, "fetch_course", return_value=self.rows),
-              patch.object(season5, "Releases") as client,
-              patch.object(season5, "verified_url", side_effect=RuntimeError("asset unavailable"))):
-            client.return_value.assets.return_value = {
-                season5.asset_name(row): {"name": season5.asset_name(row), "size": 20} for row in self.rows
-            }
-            with self.assertRaisesRegex(RuntimeError, "asset unavailable"):
-                season5.migrate("cookie", repo, "token", self.feed_path)
-            self.assertEqual(self.feed_path.read_bytes(), before)
-            self.rows[0].pop("publish_time")
-            client.reset_mock()
-            with self.assertRaisesRegex(RuntimeError, "No valid publication time"):
-                season5.migrate("cookie", repo, "token", self.feed_path)
-            client.assert_not_called()
-
-    def test_valid_existing_m4a_is_reused_without_fetching_dedao(self):
-        repo = "quantum-ctrl/podcast"
-        item = self.items()[0]
-        item.find("enclosure").set("url", season5.legacy_base(repo) + "211.m4a")
-        with (patch.object(season5, "urlopen", return_value=io.BytesIO(b"audio")),
-              patch.object(season5, "verify_audio", return_value=8.0),
-              patch.object(season5, "prepare_audio") as download):
-            path, source = season5.prepare_asset(self.rows[0], item, "cookie", repo, self.root / "episode")
-        self.assertEqual((path.name, path.read_bytes(), source), ("article211.m4a", b"audio", "reused"))
+        with patch.object(season5, "download_course_audio") as download:
+            self.update([])
         download.assert_not_called()
+        self.assertEqual(self.feed_path.read_bytes(), before)
+        self.assertFalse(self.audio_dir.exists())
 
-    def test_numeric_only_legacy_title_and_filename_require_a_unique_episode_number(self):
-        repo = "quantum-ctrl/podcast"
-        item = self.items()[0]
-        item.find("title").text = "211"
-        item.find("enclosure").set("url", season5.legacy_base(repo) + "211.mp4")
-        self.assertEqual(season5.match_history([item], self.rows, repo), [(item, self.rows[0])])
-        duplicate = {**self.rows[0], "enid": "duplicate"}
-        with self.assertRaisesRegex(RuntimeError, "no unique catalog match"):
-            season5.match_history([item], self.rows + [duplicate], repo)
-        item.find("title").text = "211不一致的节目"
-        with self.assertRaisesRegex(RuntimeError, "no unique catalog match"):
-            season5.match_history([item], self.rows, repo)
+    def test_one_failed_download_does_not_publish_any_files_from_the_batch(self):
+        before = self.feed_path.read_bytes()
+        later = {**self.row, "enid": "article213", "title": "213｜另一集"}
 
-    def test_confirmed_105_alias_shares_release_asset_without_losing_guid(self):
-        repo = "quantum-ctrl/podcast"
-        item, alias = self.items()
-        item.find("title").text = "105OLED适合桌面MiniLED适合客厅"
-        item.find(season5.itunes("episode")).text = "105"
-        row = {**self.rows[0], "title": "105｜OLED适合桌面，MiniLED适合客厅"}
-        alias.find("guid").text = season5.EPISODE_105_ALIAS
-        alias.remove(alias.find(season5.itunes("episode")))
-        alias.find(season5.itunes("episodeType")).text = "bonus"
-        for release_links in (False, True):
-            release_url = season5.release_base(repo) + season5.asset_name(row)
-            item.find("enclosure").set("url", release_url if release_links else season5.legacy_base(repo) + "105title.mp4")
-            alias.find("enclosure").set("url", release_url + season5.ALIAS_QUERY if release_links else season5.legacy_base(repo) + "105.mp4")
-            self.assertEqual(season5.match_history([item, alias], [row], repo), [(item, row), (alias, row)])
+        def download(number, *args, **kwargs):
+            if number == "213":
+                raise RuntimeError("unavailable")
+            self.save_audio(number, *args, **kwargs)
 
-    def test_daily_release_keeps_catalog_date_and_skips_duplicate_episode(self):
-        repo = "quantum-ctrl/podcast"
-        row = {**self.rows[0], "enid": "article212", "title": "212｜新节目"}
-        asset = {"name": season5.asset_name(row), "size": 20}
-        plan = [(212, row)]
-        with (patch.object(season5, "Releases") as client,
-              patch.object(season5, "verified_url", return_value=season5.release_base(repo) + asset["name"])):
-            client.return_value.assets.return_value = {asset["name"]: asset}
-            season5.update(plan, "cookie", repo, "token", self.feed_path)
-            before = self.feed_path.read_bytes()
-            season5.update(plan, "cookie", repo, "token", self.feed_path)
-            client.assert_called_once()
-            self.assertEqual(self.feed_path.read_bytes(), before)
-        self.assertEqual([season5.episode_key(i) for i in self.items()], [212, 211, 209])
-        self.assertEqual(self.items()[0].findtext("pubDate"), season5.publish_date(row))
+        with patch.object(season5, "download_course_audio", side_effect=download):
+            with self.assertRaisesRegex(RuntimeError, "Episode 213: unavailable"):
+                self.update([(212, self.row), (213, later)])
+        self.assertEqual(self.feed_path.read_bytes(), before)
+        self.assertEqual(list(self.audio_dir.iterdir()), [])

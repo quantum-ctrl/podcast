@@ -6,16 +6,16 @@ import json
 import os
 import tempfile
 import time
-import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
-from zhuoke_archive_feed import legacy_numbered_items, match_legacy, write_course_feed
+from zhuoke_archive_feed import write_course_feed
 from zhuoke_courses import COURSES_BY_SLUG, episode_parts, fetch_course
-from zhuoke_downloader import ARTICLE_PATH, dedao_post, download_episode, episode_manifest
+from zhuoke_downloader import ARTICLE_PATH, dedao_post, download_course_audio, missing_episodes
+from zhuoke_season5 import update as update_season_five
 
 
 HAWKING_PILOT = "Ozpeyw8lG6QaXknnEEJRd1ZoA75NLB"
@@ -160,18 +160,16 @@ def asset_name(row):
 def prepare_audio(course, row, cookie, directory):
     number, title = episode_parts(row["title"])
     destination = directory / asset_name(row)
-    for attempt in range(2):
-        try:
-            url, playlist = episode_manifest(row, cookie, course_id=course.id)
-            download_episode(str(number or "bonus"), title, url, playlist, destination=destination)
-            return destination
-        except (RuntimeError, ValueError):
-            if attempt:
-                raise
-            time.sleep(3)
+    download_course_audio(str(number or "bonus"), title, row, cookie, course_id=course.id, destination=destination)
+    return destination
 
 
-def import_course(course, cookie, repository, token):
+def import_course(course, cookie, repository, token=None):
+    if course.slug == "technology-5":
+        update_season_five(missing_episodes(cookie), cookie, repository)
+        return
+    if not token:
+        raise RuntimeError("GH_TOKEN is required to publish a Release")
     rows, text = audio_rows(course, fetch_course(course, cookie), cookie)
     if not rows:
         raise RuntimeError(f"{course.slug}: no authorized audio was returned")
@@ -179,15 +177,12 @@ def import_course(course, cookie, repository, token):
         print(f"No audio in article: {title}", flush=True)
 
     feed_path = Path("feed") / f"{course.feed}.xml"
-    existing = ET.parse(feed_path).findall("./channel/item")
-    legacy = (match_legacy(rows, legacy_numbered_items(existing, repository))
-              if course.slug == "technology-5" else {})
     releases = Releases(repository, token)
     release = releases.release(course)
     assets = releases.assets(release)
     available = {row["enid"]: assets[asset_name(row)] for row in rows if asset_name(row) in assets}
-    missing = [row for row in rows if row["enid"] not in available and row["enid"] not in legacy]
-    print(f"{course.slug}: {len(rows)} audio, {len(legacy)} in the original feed, "
+    missing = [row for row in rows if row["enid"] not in available]
+    print(f"{course.slug}: {len(rows)} audio, "
           f"{len(available)} in the Release, {len(missing)} to download.", flush=True)
 
     failures = []
@@ -207,7 +202,6 @@ def import_course(course, cookie, repository, token):
 
     if available:
         releases.publish(release)
-    if available or legacy:
         write_course_feed(feed_path, course, rows, available, repository)
     print(f"{course.slug}: {len(rows) - len(failures)}/{len(rows)} audio entries ready, "
           f"{len(text)} articles without audio.", flush=True)
@@ -223,6 +217,6 @@ if __name__ == "__main__":
     if not cookie:
         raise SystemExit("The repository's DEDAO_COOKIE is required to download its purchased courses.")
     try:
-        import_course(COURSES_BY_SLUG[args.course], cookie, os.environ["GITHUB_REPOSITORY"], os.environ.pop("GH_TOKEN"))
+        import_course(COURSES_BY_SLUG[args.course], cookie, os.environ["GITHUB_REPOSITORY"], os.environ.pop("GH_TOKEN", None))
     except RuntimeError as error:
         raise SystemExit(str(error)) from None
