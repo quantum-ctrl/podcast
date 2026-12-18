@@ -12,6 +12,14 @@
     <podcast:locked>no</podcast:locked>
     <podcast:guid>8d8e5772-a164-5867-b50a-f0907e5977a4</podcast:guid>
     <item>
+      <title>vol.340-胃镜地名尝深圳</title>
+      <itunes:author>跟宇宙结婚</itunes:author>
+      <pubDate>Thu, 17 Dec 2026 23:00:00 +0000</pubDate>
+      <enclosure url="https://raw.githubusercontent.com/quantum-ctrl/podcast/main/audios/qqh/vol.340-%E8%83%83%E9%95%9C%E5%9C%B0%E5%90%8D%E5%B0%9D%E6%B7%B1%E5%9C%B3.mp3" length="64183946" type="audio/mpeg" />
+      <itunes:duration>1:06:51</itunes:duration>
+      <guid isPermaLink="false">qqh_9ad2d1c820da50743f074724ba2d130f</guid>
+    </item>
+    <item>
       <title>vol.339-动批攻略，大雪民俗</title>
       <itunes:author>跟宇宙结婚</itunes:author>
       <pubDate>Thu, 10 Dec 2026 23:00:00 +0000</pubDate>
@@ -26,14 +34,6 @@
       <enclosure url="https://raw.githubusercontent.com/quantum-ctrl/podcast/main/audios/qqh/vol.338-%E4%BE%A0%E5%A5%B3%E6%89%93%E9%80%9A%E5%BD%B1%E4%B9%8B%E5%88%83%E9%9B%B6.mp3" length="68695815" type="audio/mpeg" />
       <itunes:duration>1:11:33</itunes:duration>
       <guid isPermaLink="false">qqh_4cafcd79f4f271ff008e2eac8b2e54c4</guid>
-    </item>
-    <item>
-      <title>vol.337-青年悄悄地艰难选择 2026篇</title>
-      <itunes:author>跟宇宙结婚</itunes:author>
-      <pubDate>Thu, 26 Nov 2026 23:00:00 +0000</pubDate>
-      <enclosure url="https://raw.githubusercontent.com/quantum-ctrl/podcast/main/audios/qqh/vol.337-%E9%9D%92%E5%B9%B4%E6%82%84%E6%82%84%E5%9C%B0%E8%89%B0%E9%9A%BE%E9%80%89%E6%8B%A9%202026%E7%AF%87.mp3" length="85042617" type="audio/mpeg" />
-      <itunes:duration>1:28:35</itunes:duration>
-      <guid isPermaLink="false">qqh_513ac3d707b068f16cb3b0b39e25c1cd</guid>
     </item>
   </channel>
 </rss>
