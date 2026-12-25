@@ -12,6 +12,14 @@
     <podcast:locked>no</podcast:locked>
     <podcast:guid>8d8e5772-a164-5867-b50a-f0907e5977a4</podcast:guid>
     <item>
+      <title>vol.341-帕蒂·史密斯看《逐玉》和小伙子演讲</title>
+      <itunes:author>跟宇宙结婚</itunes:author>
+      <pubDate>Thu, 24 Dec 2026 23:00:00 +0000</pubDate>
+      <enclosure url="https://raw.githubusercontent.com/quantum-ctrl/podcast/main/audios/qqh/vol.341-%E5%B8%95%E8%92%82%C2%B7%E5%8F%B2%E5%AF%86%E6%96%AF%E7%9C%8B%E3%80%8A%E9%80%90%E7%8E%89%E3%80%8B%E5%92%8C%E5%B0%8F%E4%BC%99%E5%AD%90%E6%BC%94%E8%AE%B2.mp3" length="79401422" type="audio/mpeg" />
+      <itunes:duration>1:22:43</itunes:duration>
+      <guid isPermaLink="false">qqh_6defbef492e754b1598840c9a721805c</guid>
+    </item>
+    <item>
       <title>vol.340-胃镜地名尝深圳</title>
       <itunes:author>跟宇宙结婚</itunes:author>
       <pubDate>Thu, 17 Dec 2026 23:00:00 +0000</pubDate>
@@ -26,14 +34,6 @@
       <enclosure url="https://raw.githubusercontent.com/quantum-ctrl/podcast/main/audios/qqh/vol.339-%E5%8A%A8%E6%89%B9%E6%94%BB%E7%95%A5%EF%BC%8C%E5%A4%A7%E9%9B%AA%E6%B0%91%E4%BF%97.mp3" length="73148334" type="audio/mpeg" />
       <itunes:duration>1:16:12</itunes:duration>
       <guid isPermaLink="false">qqh_7ad18e40fa3eb8ccdb3f563ef5974c4f</guid>
-    </item>
-    <item>
-      <title>vol.338-侠女打通影之刃零</title>
-      <itunes:author>跟宇宙结婚</itunes:author>
-      <pubDate>Thu, 03 Dec 2026 23:00:00 +0000</pubDate>
-      <enclosure url="https://raw.githubusercontent.com/quantum-ctrl/podcast/main/audios/qqh/vol.338-%E4%BE%A0%E5%A5%B3%E6%89%93%E9%80%9A%E5%BD%B1%E4%B9%8B%E5%88%83%E9%9B%B6.mp3" length="68695815" type="audio/mpeg" />
-      <itunes:duration>1:11:33</itunes:duration>
-      <guid isPermaLink="false">qqh_4cafcd79f4f271ff008e2eac8b2e54c4</guid>
     </item>
   </channel>
 </rss>
