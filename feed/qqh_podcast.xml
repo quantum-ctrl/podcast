@@ -12,6 +12,14 @@
     <podcast:locked>no</podcast:locked>
     <podcast:guid>8d8e5772-a164-5867-b50a-f0907e5977a4</podcast:guid>
     <item>
+      <title>vol.342-老酷走线换主板</title>
+      <itunes:author>跟宇宙结婚</itunes:author>
+      <pubDate>Thu, 31 Dec 2026 23:00:00 +0000</pubDate>
+      <enclosure url="https://raw.githubusercontent.com/quantum-ctrl/podcast/main/audios/qqh/vol.342-%E8%80%81%E9%85%B7%E8%B5%B0%E7%BA%BF%E6%8D%A2%E4%B8%BB%E6%9D%BF.mp3" length="69387119" type="audio/mpeg" />
+      <itunes:duration>1:12:17</itunes:duration>
+      <guid isPermaLink="false">qqh_74c62497cb3fff6bba576920208c16b9</guid>
+    </item>
+    <item>
       <title>vol.341-帕蒂·史密斯看《逐玉》和小伙子演讲</title>
       <itunes:author>跟宇宙结婚</itunes:author>
       <pubDate>Thu, 24 Dec 2026 23:00:00 +0000</pubDate>
@@ -26,14 +34,6 @@
       <enclosure url="https://raw.githubusercontent.com/quantum-ctrl/podcast/main/audios/qqh/vol.340-%E8%83%83%E9%95%9C%E5%9C%B0%E5%90%8D%E5%B0%9D%E6%B7%B1%E5%9C%B3.mp3" length="64183946" type="audio/mpeg" />
       <itunes:duration>1:06:51</itunes:duration>
       <guid isPermaLink="false">qqh_9ad2d1c820da50743f074724ba2d130f</guid>
-    </item>
-    <item>
-      <title>vol.339-动批攻略，大雪民俗</title>
-      <itunes:author>跟宇宙结婚</itunes:author>
-      <pubDate>Thu, 10 Dec 2026 23:00:00 +0000</pubDate>
-      <enclosure url="https://raw.githubusercontent.com/quantum-ctrl/podcast/main/audios/qqh/vol.339-%E5%8A%A8%E6%89%B9%E6%94%BB%E7%95%A5%EF%BC%8C%E5%A4%A7%E9%9B%AA%E6%B0%91%E4%BF%97.mp3" length="73148334" type="audio/mpeg" />
-      <itunes:duration>1:16:12</itunes:duration>
-      <guid isPermaLink="false">qqh_7ad18e40fa3eb8ccdb3f563ef5974c4f</guid>
     </item>
   </channel>
 </rss>
